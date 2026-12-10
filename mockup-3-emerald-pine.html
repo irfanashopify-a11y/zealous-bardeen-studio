@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KikiTextiles — Mockup 3: Emerald Pine & Tartan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #052E24;
+      --pine: #064E3B;
+      --tartan: #DC2626;
+      --linen: #F5F5F0;
+      --brass: #D97706;
+      --text-dark: #1C1917;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--linen); color: var(--text-dark); min-height: 100vh;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', serif; }
+
+    .mockup-bar {
+      position: sticky; top: 0; z-index: 60;
+      background: #022C22; color: #ECFDF5;
+      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .view-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: #fff;
+      padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .tab-btn.active { background: #ECFDF5; color: #022C22; }
+
+    /* Marquee */
+    .marquee-wrap { background: var(--tartan); color: #fff; overflow: hidden; white-space: nowrap; padding: 8px 0; font-size: 12px; font-weight: 700; }
+    .marquee { display: inline-block; animation: scroll 22s linear infinite; }
+    @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    header {
+      background: var(--pine); color: #fff; padding: 18px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; }
+    nav { display: flex; gap: 22px; font-size: 14px; }
+    nav a { color: #D1FAE5; text-decoration: none; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .page-section { display: none; animation: fade 0.35s ease; }
+    .page-section.active { display: block; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    .hero {
+      background: linear-gradient(135deg, #064E3B, #022C22); color: #fff;
+      border-radius: 22px; padding: 60px 44px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center;
+    }
+    .hero h1 { font-size: 50px; line-height: 1.08; margin-bottom: 16px; }
+    .hero p { color: #A7F3D0; line-height: 1.6; margin-bottom: 26px; }
+    .btn-pine {
+      background: var(--tartan); color: #fff; border: none; padding: 14px 28px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; transition: transform 0.2s;
+    }
+    .btn-pine:hover { transform: translateY(-2px); }
+
+    .tartan-box {
+      height: 240px; border-radius: 16px; border: 3px solid #D1FAE5;
+      background: repeating-linear-gradient(45deg, #065F46, #065F46 20px, #DC2626 20px, #DC2626 26px, #022C22 26px, #022C22 40px);
+      display: flex; align-items: flex-end; padding: 16px; font-weight: 700;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 24px; }
+    .card {
+      background: #fff; border: 1px solid #E7E5E4; border-radius: 14px; padding: 16px;
+      cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(6, 78, 59, 0.12); }
+    .card-img { height: 175px; border-radius: 10px; margin-bottom: 12px; }
+
+    /* PDP */
+    .pdp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .pdp-img {
+      height: 420px; border-radius: 18px;
+      background: repeating-linear-gradient(45deg, #064E3B, #064E3B 25px, #B91C1C 25px, #B91C1C 33px, #1C1917 33px, #1C1917 48px);
+      display: flex; align-items: flex-end; padding: 24px; color: #fff; font-weight: 700; font-size: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #fff; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid #E7E5E4; text-align: left; font-size: 13px; }
+    th { background: #ECFDF5; color: #064E3B; }
+    @media (max-width: 768px) { .hero, .pdp-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="mockup-bar">
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em;">MOCKUP 3 / 5 — EMERALD PINE & TARTAN (COZY WINTER)</div>
+    <div class="view-tabs">
+      <button class="tab-btn active" onclick="switchView('home', this)">Homepage</button>
+      <button class="tab-btn" onclick="switchView('pdp', this)">Product Page (PDP)</button>
+    </div>
+  </div>
+
+  <div class="marquee-wrap">
+    <div class="marquee">
+      🌲 WINTER & CHRISTMAS SALE UP TO 30% OFF • FREE US SHIPPING $129+ • 5 FREE SWATCHES WITH EVERY ORDER • SAME-DAY PROCESSING • 🌲 WINTER & CHRISTMAS SALE UP TO 30% OFF • FREE US SHIPPING $129+ • 5 FREE SWATCHES WITH EVERY ORDER •
+    </div>
+  </div>
+
+  <header>
+    <div class="logo">KikiTextiles</div>
+    <nav>
+      <a href="#" onclick="switchView('home')">Winter Wool & Fur</a>
+      <a href="#" onclick="switchView('home')">Plaid & Tartan</a>
+      <a href="#" onclick="switchView('home')">Wholesale</a>
+      <a href="#" onclick="switchView('pdp')">Featured PDP</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <div>
+          <h1>Cozy Winter & Festive Tartans</h1>
+          <p>Warm up your winter collection with Highland plaids, faux cashmere, plush faux fur, and heavyweight wool blends—retail & wholesale by the yard.</p>
+          <button class="btn-pine" onclick="switchView('pdp')">Shop Highland Tartan →</button>
+        </div>
+        <div class="tartan-box">Highland Emerald & Tartan Wool Blend</div>
+      </div>
+
+      <h2 style="font-size: 32px; margin: 40px 0 8px; color: var(--pine);">Winter Cabin & Holiday Essentials</h2>
+      <div class="grid-4">
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #064E3B, #022C22);"></div>
+          <h3>Emerald Pine Velvet</h3>
+          <p style="color: var(--tartan); font-weight: 700; margin-top: 6px;">\$14.99 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: repeating-linear-gradient(45deg, #065F46, #065F46 15px, #DC2626 15px, #DC2626 20px);"></div>
+          <h3>Highland Tartan Wool</h3>
+          <p style="color: var(--tartan); font-weight: 700; margin-top: 6px;">\$18.50 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #D6D3D1, #A8A29E);"></div>
+          <h3>Snowy Faux Fur</h3>
+          <p style="color: var(--tartan); font-weight: 700; margin-top: 6px;">\$21.00 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #78350F, #451A03);"></div>
+          <h3>Caramel Faux Cashmere</h3>
+          <p style="color: var(--tartan); font-weight: 700; margin-top: 6px;">\$16.99 / yd</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pdp" class="page-section">
+      <div class="pdp-grid">
+        <div class="pdp-img">🌲 Highland Emerald & Tartan Wool Blend</div>
+        <div>
+          <span style="color: var(--tartan); font-size: 12px; font-weight: 700;">WINTER & CHRISTMAS COLLECTION</span>
+          <h1 style="font-size: 38px; margin: 8px 0; color: var(--pine);">Highland Emerald & Tartan Wool Blend</h1>
+          <div style="font-size: 24px; font-weight: 700; margin-bottom: 14px;">\$18.50 / yd</div>
+          <p style="color: #57534E; line-height: 1.6;">Soft brushed wool-blend tartan ideal for winter coats, holiday skirts, scarves, and cozy Christmas home decor.</p>
+          <table>
+            <tr><th>Wholesale Tier</th><th>Price / Yard</th></tr>
+            <tr><td>1 – 9 Yards (Retail)</td><td>\$18.50</td></tr>
+            <tr><td>10 – 24 Yards</td><td>\$15.90</td></tr>
+            <tr><td>25+ Yards (Bolt)</td><td>\$13.50</td></tr>
+          </table>
+          <button class="btn-pine" style="width: 100%;" onclick="this.textContent='✓ Added to Cart!'">Add to Cart — Same-Day Processing</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchView(id, btn) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelectorAll('.tab-btn')[id === 'home' ? 0 : 1].classList.add('active');
+    }
+  </script>
+</body>
+</html>

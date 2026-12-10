@@ -1,0 +1,9 @@
+pillow
+numpy
+opencv-python
+scipy
+matplotlib
+moviepy
+edge-tts
+google-genai
+imageio-ffmpeg

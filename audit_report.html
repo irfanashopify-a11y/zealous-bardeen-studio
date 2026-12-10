@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Website Audit, UX/UI Redesign & Digital Growth Strategy - Sailing Atypic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm 14mm 14mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.55;
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    /* Page Break Rules */
+    .page {
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+      min-height: 270mm;
+      padding-bottom: 15mm;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .no-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      background: linear-gradient(135deg, #09131d 0%, #0d2136 60%, #0a3d5e 100%);
+      color: #ffffff;
+      padding: 24mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 275mm;
+      border-radius: 4px;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid #0284c7;
+      color: #38bdf8;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 12mm;
+    }
+
+    .cover-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26pt;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 6mm;
+      color: #ffffff;
+    }
+
+    .cover-title span {
+      color: #38bdf8;
+    }
+
+    .cover-subtitle {
+      font-size: 11pt;
+      color: #94a3b8;
+      line-height: 1.6;
+      max-width: 90%;
+      margin-bottom: 15mm;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-top: auto;
+    }
+
+    .cover-meta-item {
+      font-size: 8.5pt;
+    }
+
+    .cover-meta-label {
+      color: #64748b;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .cover-meta-val {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .cover-meta-val a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    /* Section Headings */
+    h1, h2, h3, h4 {
+      font-family: 'Montserrat', sans-serif;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    h2 {
+      font-size: 15pt;
+      font-weight: 800;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 4px;
+      margin-top: 6mm;
+      margin-bottom: 4mm;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2 .section-num {
+      background: #0284c7;
+      color: #fff;
+      font-size: 9pt;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0369a1;
+      margin-top: 4mm;
+      margin-bottom: 2mm;
+    }
+
+    h4 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1.5mm;
+    }
+
+    p {
+      margin-bottom: 3mm;
+      color: #334155;
+    }
+
+    /* Header & Footer on Inner Pages */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3mm;
+      margin-bottom: 5mm;
+      font-size: 7.5pt;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .page-header .brand {
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    .page-footer {
+      position: absolute;
+      bottom: 2mm;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 2.5mm;
+      font-size: 7.5pt;
+      color: #94a3b8;
+    }
+
+    /* Callout & Alert Boxes */
+    .alert-box {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 3.5mm 0;
+      font-size: 9pt;
+    }
+
+    .alert-box.critical {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .alert-box.success {
+      border-left-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .alert-box.warning {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .alert-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 9.5pt;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-box.critical .alert-title { color: #b91c1c; }
+    .alert-box.success .alert-title { color: #047857; }
+    .alert-box.warning .alert-title { color: #b45309; }
+    .alert-box .alert-title { color: #0369a1; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 3mm 0 4mm 0;
+      font-size: 8.5pt;
+    }
+
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      text-align: left;
+      padding: 6px 10px;
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 7pt;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-critical { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .badge-warning { background: #fef3c7; color: #d97706; border: 1px solid #fcd34d; }
+    .badge-success { background: #d1fae5; color: #059669; border: 1px solid #6ee7b7; }
+    .badge-info { background: #e0f2fe; color: #0284c7; border: 1px solid #7dd3fc; }
+
+    /* Cards Grid */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 3mm 0;
+    }
+
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 3mm 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .card.highlight {
+      border-top: 3px solid #0284c7;
+    }
+
+    .card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 9pt;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    /* Color Swatch Card */
+    .swatch-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .swatch-color {
+      height: 40px;
+      width: 100%;
+    }
+
+    .swatch-info {
+      padding: 8px 10px;
+      font-size: 8pt;
+    }
+
+    .swatch-name {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .swatch-hex {
+      font-family: 'JetBrains Mono', monospace;
+      color: #0284c7;
+      font-size: 7.5pt;
+      font-weight: 600;
+    }
+
+    .swatch-usage {
+      color: #64748b;
+      font-size: 7pt;
+      margin-top: 2px;
+    }
+
+    /* Typography Spec Card */
+    .font-spec-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px;
+      margin: 3mm 0;
+    }
+
+    /* Timeline Stepper */
+    .timeline-container {
+      margin: 4mm 0;
+      position: relative;
+    }
+
+    .timeline-step {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+
+    .timeline-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      flex-shrink: 0;
+    }
+
+    .timeline-content {
+      flex: 1;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .timeline-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 9pt;
+      margin-bottom: 2px;
+    }
+
+    ul, ol {
+      margin-left: 18px;
+      margin-bottom: 3mm;
+    }
+
+    li {
+      margin-bottom: 1.5mm;
+      color: #334155;
+    }
+
+    strong {
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER PAGE ==================== -->
+  <div class="page cover-page">
+    <div>
+      <div class="cover-badge">Executive Diagnostic & Transformation Plan</div>
+      <div class="cover-title">
+        WEBSITE AUDIT, UX/UI REDESIGN &<br><span>DIGITAL GROWTH STRATEGY</span>
+      </div>
+      <div class="cover-subtitle">
+        An end-to-end performance diagnostic, conversion rate optimization (CRO) analysis, visual branding calibration, and multi-channel marketing roadmap for Sailing Atypic.
+      </div>
+    </div>
+
+    <div>
+      <div class="cover-meta-grid">
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Target Platform</div>
+          <div class="cover-meta-val"><a href="https://sailingatypic.com/en">sailingatypic.com</a> (Shopify)</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Prepared By</div>
+          <div class="cover-meta-val">Subhan — Lead Digital Strategist & Architect</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Client / Founders</div>
+          <div class="cover-meta-val">Véro, Patrice & The Sailing Atypic Team</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Project Timeline</div>
+          <div class="cover-meta-val">2–3 Wks (Redesign) + 3–4 Mos (SEO & Growth)</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Audit Scope</div>
+          <div class="cover-meta-val">UI/UX, Technical Bugs, SEO, CRO, Retention</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Document Date</div>
+          <div class="cover-meta-val">November 2026 — Confidential Master Copy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2: EXECUTIVE SUMMARY & SCORECARD ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="brand">Sailing Atypic Digital Transformation</span>
+      <span>Executive Summary & Scorecard</span>
+    </div>
+
+    <h2><span class="section-num">01</span> Executive Summary & Diagnostic Scorecard</h2>
+
+    <p>
+      <strong>Sailing Atypic</strong> possesses a rare and invaluable commercial asset: <strong>genuine emotional connection and audience trust</strong>. Over five years of real-life ocean passages, offshore challenges, and unfiltered lifestyle sharing by founders <strong>Véronique (Véro)</strong>, <strong>Patrice</strong>, and their dog <strong>Windy</strong> have created a passionate global community on YouTube and Patreon.
+    </p>
+
+    <p>
+      However, our deep-dive technical and conversion audit of <code>sailingatypic.com/en</code> reveals a severe gap between your <strong>media presence</strong> and your <strong>digital business infrastructure</strong>. The current website suffers from revenue-stopping bugs, broken navigation paths, poor visual contrast, and disjointed sales funnels.
+    </p>
+
+    <div class="alert-box critical">
+      <div class="alert-title">🚨 Critical Core Finding: The Revenue Funnel is Currently Inactive</div>
+      The primary vacation booking collection (<code>/en/pages/vacances-a-bord</code>) displays a raw Shopify template error ("Veuillez sélectionner une collection dans les paramètres du bloc"). Prospective high-ticket charter guests are physically unable to view packages, dates, or prices.
+    </div>
+
+    <h3>Performance & Quality Benchmark Scorecard</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Audit Category</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Key Finding & Immediate Remedy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Brand Authenticity & Media</strong></td>
+          <td><strong>8.5 / 10</strong></td>
+          <td><span class="badge badge-success">Strong</span></td>
+          <td>Inspiring lifestyle photography; real-world offshore credibility with live vessel tracker.</td>
+        </tr>
+        <tr>
+          <td><strong>Conversion & Sales Funnel</strong></td>
+          <td><strong>3.5 / 10</strong></td>
+          <td><span class="badge badge-critical">Critical</span></td>
+          <td>No CTA in hero; broken charter catalog; products buried at bottom of page.</td>
+        </tr>
+        <tr>
+          <td><strong>Navigation & Architecture</strong></td>
+          <td><strong>5.5 / 10</strong></td>
+          <td><span class="badge badge-warning">Needs Work</span></td>
+          <td>"The crew" menu link returns a 404 error; desktop viewports forced into hamburger drawer.</td>
+        </tr>
+        <tr>
+          <td><strong>Visual Hierarchy & Palette</strong></td>
+          <td><strong>6.0 / 10</strong></td>
+          <td><span class="badge badge-warning">Needs Work</span></td>
+          <td>Vibrant neon cyan causes eye fatigue; low contrast on text; generic icons on feature cards.</td>
+        </tr>
+        <tr>
+          <td><strong>Localization & Multi-Language</strong></td>
+          <td><strong>6.5 / 10</strong></td>
+          <td><span class="badge badge-warning">Incomplete</span></td>
+          <td>English store retains French URL slugs, French filter titles, and French image alt text.</td>
+        </tr>
+        <tr>
+          <td><strong>Retention & E-Commerce CRO</strong></td>
+          <td><strong>4.0 / 10</strong></td>
+          <td><span class="badge badge-critical">Critical</span></td>
+          <td>No abandoned cart recovery; missing review app; missing trust badges and exit-intent capture.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Two-Phase Master Transformation Strategy</h3>
+    <div class="card-grid-2">
+      <div class="card highlight">
+        <div class="card-title">Phase 1: Complete Store Overhaul (2 to 3 Weeks)</div>
+        <p style="font-size: 8pt; margin: 0;">
+          Redesign the entire storefront based on custom UI/UX mockups. Fix all broken links and charter booking blocks. Upgrade product photography, refine colors, expand desktop navigation, and launch Klaviyo email retention flows.
+        </p>
+      </div>
+      <div class="card highlight">
+        <div class="card-title">Phase 2: Organic SEO & Authority Scale (3 to 4 Months)</div>
+        <p style="font-size: 8pt; margin: 0;">
+          Comprehensive technical schema injection, international bilingual keyword dominance (English & French), long-tail charter landing pages, maritime backlinks, and ongoing CRO iteration.
+        </p>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>Prepared by Subhan — Lead Digital Strategist</span>
+      <span>Page 2</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3: BRANDING, COLOR SCHEME & TYPOGRAPHY ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="brand">Sailing Atypic Digital Transformation</span>
+      <span>Visual Identity: Colors & Typography</span>
+    </div>
+
+    <h2><span class="section-num">02</span> Recommended Brand Visual Identity & Design System</h2>
+
+    <p>
+      The current website pairs a solid black background (<code>#121212</code>) with an ultra-saturated cyan (<code>#00E5FF</code>). While attention-grabbing, neon cyan causes severe eye fatigue and fails WCAG AA contrast standards when paired with white text. Below is the refined, modern nautical design system engineered for luxury and high readability.
+    </p>
+
+    <h3>1. Calibrated Marine Color Palette</h3>
+    <div class="card-grid-3">
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #0B131B;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Deep Oceanic Charcoal</div>
+          <div class="swatch-hex">#0B131B</div>
+          <div class="swatch-usage">Primary background & dark hero cards. Richer than flat black.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #1E293B;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Nautical Slate</div>
+          <div class="swatch-hex">#1E293B</div>
+          <div class="swatch-usage">Elevated container cards, menus, and subtle split-section backgrounds.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #0284C7;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Refined Marine Azure</div>
+          <div class="swatch-hex">#0284C7 / #00A3C4</div>
+          <div class="swatch-usage">Primary CTA buttons, interactive links, highlights. Soft on eyes.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #F59E0B;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Sunlit Amber Gold</div>
+          <div class="swatch-hex">#F59E0B</div>
+          <div class="swatch-usage">Review stars, VIP badges, limited availability tags, discounts.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #F8FAFC;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Clean Snow White</div>
+          <div class="swatch-hex">#F8FAFC</div>
+          <div class="swatch-usage">High-contrast headline text on dark containers and clean light backgrounds.</div>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-color" style="background: #94A3B8;"></div>
+        <div class="swatch-info">
+          <div class="swatch-name">Muted Seafoam Slate</div>
+          <div class="swatch-hex">#94A3B8</div>
+          <div class="swatch-usage">Secondary descriptive body copy, timestamps, metadata, and borders.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>2. Recommended Typography Specification</h3>
+    <div class="font-spec-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div>
+          <span style="font-family: 'Montserrat', sans-serif; font-size: 14pt; font-weight: 800; color: #0f172a;">Montserrat</span>
+          <span style="font-size: 8pt; color: #0284c7; font-weight: 600; margin-left: 8px;">PRIMARY DISPLAY & HEADINGS</span>
+        </div>
+        <span style="font-size: 7.5pt; color: #64748b;">Weights: 600 (Semi-Bold), 700 (Bold), 800 (Extra-Bold)</span>
+      </div>
+      <p style="font-size: 8pt; color: #475569; margin: 0;">
+        Modern, geometric, and authoritative. Gives yacht charter titles and store promotional headlines a crisp architectural presence that matches high-end sailing brands.
+      </p>
+    </div>
+
+    <div class="font-spec-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div>
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14pt; font-weight: 700; color: #0f172a;">Plus Jakarta Sans</span>
+          <span style="font-size: 8pt; color: #0284c7; font-weight: 600; margin-left: 8px;">BODY, UI LABELS & SPECS</span>
+        </div>
+        <span style="font-size: 7.5pt; color: #64748b;">Weights: 400 (Regular), 500 (Medium), 600 (Semi-Bold)</span>
+      </div>
+      <p style="font-size: 8pt; color: #475569; margin: 0;">
+        Engineered specifically for exceptional on-screen digital readability. Eliminates visual clutter across small mobile viewports, itinerary cards, and product specifications.
+      </p>
+    </div>
+
+    <h3>Type Hierarchy Scale Reference</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Element</th>
+          <th>Font Family</th>
+          <th>Weight</th>
+          <th>Desktop Size</th>
+          <th>Application</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Hero H1</strong></td>
+          <td>Montserrat</td>
+          <td>800 Bold</td>
+          <td>44px – 52px</td>
+          <td>Main value proposition above the fold</td>
+        </tr>
+        <tr>
+          <td><strong>Section H2</strong></td>
+          <td>Montserrat</td>
+          <td>700 Bold</td>
+          <td>28px – 32px</td>
+          <td>Charter portal, shop categories, our story</td>
+        </tr>
+        <tr>
+          <td><strong>Card Title H3</strong></td>
+          <td>Montserrat</td>
+          <td>600 Semi-Bold</td>
+          <td>18px – 20px</td>
+          <td>Itinerary cards, product titles, tracker stats</td>
+        </tr>
+        <tr>
+          <td><strong>Body Text P</strong></td>
+          <td>Plus Jakarta Sans</td>
+          <td>400 Regular</td>
+          <td>15px – 16px</td>
+          <td>General descriptions, blogs, vessel details</td>
+        </tr>
+        <tr>
+          <td><strong>Metadata & Code</strong></td>
+          <td>JetBrains Mono</td>
+          <td>600 Medium</td>
+          <td>12px – 13px</td>
+          <td>Vessel coordinates, promo codes, nautical miles</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>Prepared by Subhan — Lead Digital Strategist</span>
+      <span>Page 3</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 4: HOMEPAGE REDESIGN & USER EXPERIENCE ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="brand">Sailing Atypic Digital Transformation</span>
+      <span>Homepage & UI/UX Architecture</span>
+    </div>
+
+    <h2><span class="section-num">03</span> Homepage Audit & Section-by-Section Redesign</h2>
+
+    <h3>1. Hero Banner: Product-Focused Video & Direct CTAs</h3>
+    <ul>
+      <li><strong>Current Problem:</strong> Features a generic scenic boat video. The text ("Dare to live an Atypic life") lacks visual contrast against breaking waves, and there is <strong>no CTA button whatsoever</strong>. Users cannot take immediate action.</li>
+      <li><strong>Subhan's Solution:</strong>
+        <ol>
+          <li><strong>High-Definition Product Montage:</strong> Replace the static video with a curated montage showing people boarding the catamaran for vacations, guests swimming in anchorages, and the crew wearing official merchandise.</li>
+          <li><strong>Text Scrim & Contrast Overlay:</strong> Place a subtle 35% dark gradient scrim over the video so white text is crystal clear on any device.</li>
+          <li><strong>Dual Conversion Buttons:</strong>
+            <ul>
+              <li><strong>Primary Button (Marine Azure):</strong> <em>"Book Your Catamaran Holiday"</em> (jumps to the booking engine).</li>
+              <li><strong>Secondary Button (Ghost Border):</strong> <em>"Explore Official Shop"</em> or <em>"Watch Our Journey"</em>.</li>
+            </ul>
+          </li>
+        </ol>
+      </li>
+    </ul>
+
+    <h3>2. Offshore Delivery Tracker: Transition to Split-Dashboard Layout</h3>
+    <ul>
+      <li><strong>Current Problem:</strong> The PredictWind live tracker is a fantastic feature proving real ocean capability (France 🇫🇷 → Martinique 🇲🇶 aboard a BALI 4.4), but it takes over the entire screen with an unstyled raw link (<em>"Cartes du monde"</em>) and browser console errors.</li>
+      <li><strong>Subhan's Solution:</strong> Convert into a <strong>2-column interactive mission dashboard</strong>:
+        <ul>
+          <li><strong>Left Column (Vessel Specs & Status):</strong> Live nautical stats (Route, Nautical Miles covered, Current Speed, Weather, Captain Patrice's log excerpt).</li>
+          <li><strong>Right Column (Framed Map):</strong> Seamless, cleanly styled map container with hidden overflow bars and zero JavaScript errors.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>3. Founder Welcome Section: High-Impact Video Intro</h3>
+    <ul>
+      <li><strong>Current Problem:</strong> The "We are Véro, Patrice & Windy" block is purely static text and static photos. It does not leverage the charismatic personality that drives your YouTube success.</li>
+      <li><strong>Subhan's Solution:</strong> Add an <strong>embedded founder video player</strong> (60–90 seconds) where Véro and Patrice personally welcome the visitor, explain their transition from Montreal to the ocean in 2019, and invite them aboard. Hosted on ultra-fast video CDN for instant playback with no external ads.</li>
+    </ul>
+
+    <h3>4. Interactive YouTube Showcase & Patreon VIP Crew Club</h3>
+    <ul>
+      <li><strong>YouTube Section Upgrade:</strong> Replace basic cards with a dynamic video gallery pulling latest episode thumbnails, live subscriber counts, and direct episode previews.</li>
+      <li><strong>Patreon Optimization:</strong> Frame Patreon as <strong>"The Atypic Inner Circle"</strong>. Clearly list tangible perks: exclusive uncensored vlogs, live offshore Starlink calls, 15% shop discounts, and early-bird access to holiday cabin bookings.</li>
+    </ul>
+
+    <h3>5. Reorganize Information Hierarchy: Pull Products Upwards</h3>
+    <div class="alert-box warning">
+      <div class="alert-title">Merchandise Placement Warning</div>
+      Currently, the shop collection is relegated to the very bottom of the homepage. Visitors looking to support the channel or buy quick-dry gear never scroll that far. We will insert an <strong>"Official Crew Gear" product carousel</strong> immediately beneath the Founder Welcome section.
+    </div>
+
+    <div class="page-footer">
+      <span>Prepared by Subhan — Lead Digital Strategist</span>
+      <span>Page 4</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 5: CRITICAL BUGS & CHARTER ENGINE ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="brand">Sailing Atypic Digital Transformation</span>
+      <span>Critical Bugs & Booking Engine</span>
+    </div>
+
+    <h2><span class="section-num">04</span> Critical Functional Blockers & Booking Engine Restoration</h2>
+
+    <h3>1. 🚨 The Broken "Sailing Holidays" Charter Portal</h3>
+    <div class="alert-box critical">
+      <div class="alert-title">Diagnostic Finding at: /en/pages/vacances-a-bord</div>
+      <p style="margin: 0; font-size: 8.5pt;">
+        The primary charter page renders an unconfigured Shopify block: <strong>"Veuillez sélectionner une collection dans les paramètres du bloc."</strong> Filters are stuck in French, no boats or dates appear, and the Appointly booking script fails with <code>ERR_ABORTED</code>. <strong>The website cannot take charter reservations in its current state.</strong>
+      </p>
+    </div>
+
+    <h4>Rebuilt Catamaran Charter Experience Architecture:</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Planned Implementation</th>
+          <th>Commercial Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Vessel Showcase</strong></td>
+          <td>Detailed specs of the Bali 4.4 / Fountaine Pajot (Cabins, bathrooms, Starlink, solar, watermaker, tender, SUPs).</td>
+          <td>Builds luxury perception; justifies premium charter rates.</td>
+        </tr>
+        <tr>
+          <td><strong>Booking Models</strong></td>
+          <td><strong>Option A:</strong> Book by the Cabin (couples & solo).<br><strong>Option B:</strong> Private Full Yacht Charter (groups up to 6).</td>
+          <td>Expands customer acquisition across multiple price points.</td>
+        </tr>
+        <tr>
+          <td><strong>Interactive Itineraries</strong></td>
+          <td>Day-by-day maps of Martinique, Saint Martin, and the Grenadines with anchorages and excursion highlights.</td>
+          <td>Eliminates uncertainty; accelerates customer decision-making.</td>
+        </tr>
+        <tr>
+          <td><strong>Live Availability & Deposit</strong></td>
+          <td>Interactive calendar displaying confirmed vs open weeks with instant credit card deposit (Shopify Checkout).</td>
+          <td>Replaces slow back-and-forth email chains with instant conversions.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2. Navigation & Broken Links Audit</h3>
+    <ul>
+      <li><strong>404 Broken Link:</strong> Under the <code>OUR HISTORY</code> dropdown, clicking <strong>"The crew"</strong> leads to <code>/en/pages/lequipage</code> which triggers a complete <strong>404 Page Not Found</strong>. We will repair this menu route and build a dedicated biography page for Véro, Patrice, and Windy.</li>
+      <li><strong>Desktop Hamburger Drawer Issue:</strong> On full desktop screens (1280px to 1920px), the site forces the menu into a mobile drawer button. We will restore a full horizontal sticky navigation bar so links are immediately visible.</li>
+      <li><strong>Bilingual Localization Slugs:</strong> English URLs currently display raw French slugs (e.g., <code>/en/pages/vacances-a-bord</code>, <code>/en/blogs/blogs-voyage</code>). We will configure clean English URL handles with automatic redirects.</li>
+    </ul>
+
+    <h3>3. Multi-Channel Lead Capture (Contact & Delivery Forms)</h3>
+    <p>
+      Currently, both "Find My Bali" (catamaran consultation) and "Boat Delivery" lead to a generic contact form with no topic selector, no phone number, and no expectation of response time. We will introduce structured inquiry dropdowns and an SLA badge: <em>"We respond within 48h, even offshore via Starlink."</em>
+    </p>
+
+    <div class="page-footer">
+      <span>Prepared by Subhan — Lead Digital Strategist</span>
+      <span>Page 5</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 6: CRO, PHOTOGRAPHY & RETENTION ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="brand">Sailing Atypic Digital Transformation</span>
+      <span>CRO, Merchandising & Klaviyo Funnels</span>
+    </div>
+
+    <h2><span class="section-num">05</span> E-Commerce Merchandising, CRO & Klaviyo Marketing</h2>
+
+    <h3>1. Product Photography & Merchandising Uplift</h3>
+    <ul>
+      <li><strong>Current Quality:</strong> The online store (swimsuits, dry bags, caps, hoodies) relies on flat, basic supplier mockups that look uninspired and reduce perceived value.</li>
+      <li><strong>Subhan's Enhancement Plan:</strong>
+        <ul>
+          <li><strong>On-Deck Lifestyle Imagery:</strong> Photograph products in their natural habitat—worn by the crew on the catamaran deck, swimming in crystal water, and handling offshore rigging.</li>
+          <li><strong>Standardized 4:5 Portrait Grid:</strong> Unify product catalog aspect ratios with clean, neutral ocean color grading.</li>
+          <li><strong>Interactive Product Page Features:</strong> Add size guides, fabric specs (UV protection, quick-dry), and customer reviews.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>2. Conversion Rate Optimization (CRO) & Abandoned Cart Recovery</h3>
+    <div class="card-grid-2">
+      <div class="card">
+        <div class="card-title">Why Carts Are Currently Abandoned</div>
+        <ul style="font-size: 8pt; margin: 0; padding-left: 14px;">
+          <li>Lack of recognized trust seals & customer reviews.</li>
+          <li>Uncertainty regarding international shipping from Canada/EU.</li>
+          <li>No automated follow-up when users leave the checkout screen.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">The Conversion Uplift Architecture</div>
+        <ul style="font-size: 8pt; margin: 0; padding-left: 14px;">
+          <li>Install verified reviews app (<strong>Judge.me</strong> or <strong>Loox</strong>).</li>
+          <li>Enable 1-click Express Checkout (Shop Pay, Apple Pay, PayPal).</li>
+          <li>Add exit-intent discount popup before visitors exit.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>3. Klaviyo Email Marketing Automation Architecture</h3>
+    <p>
+      Email marketing is the highest-ROI channel in e-commerce ($40+ return for every $1 spent). We will integrate <strong>Klaviyo</strong> with customized automated sequences:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Automated Flow</th>
+          <th>Trigger Event</th>
+          <th>Flow Strategy & Objectives</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Welcome Onboarding Series</strong><br>(3 Emails)</td>
+          <td>User signs up via footer or exit-intent popup</td>
+          <td>
+            <strong>Email 1:</strong> Instant welcome discount code + origin story.<br>
+            <strong>Email 2:</strong> Top 3 most viral YouTube sailing episodes.<br>
+            <strong>Email 3:</strong> Catamaran vacation invitation & gear catalog.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Abandoned Cart Recovery</strong><br>(3 Emails)</td>
+          <td>Item added to cart, checkout not finished</td>
+          <td>
+            <strong>1 Hour:</strong> Friendly reminder showing exact items.<br>
+            <strong>24 Hours:</strong> Customer reviews + trust badges.<br>
+            <strong>48 Hours:</strong> Urgent expiring discount code to close sale.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Browse Abandonment</strong><br>(1 Email)</td>
+          <td>Viewed charter or shop page twice without buying</td>
+          <td>Helpful message answering FAQs about cabin bookings or sizing.</td>
+        </tr>
+        <tr>
+          <td><strong>VIP Delivery Alerts</strong><br>(Broadcast)</td>
+          <td>New offshore passage announced</td>
+          <td>Early access to live tracking and exclusive merchandise drops.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>Prepared by Subhan — Lead Digital Strategist</span>
+      <span>Page 6</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 7: VIDEO STRATEGY, ROADMAP & NEXT STEPS ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="brand">Sailing Atypic Digital Transformation</span>
+      <span>Video Strategy & Execution Roadmap</span>
+    </div>
+
+    <h2><span class="section-num">06</span> Omnichannel Video Strategy & Execution Roadmap</h2>
+
+    <h3>1. Video Production: The "First 5 Seconds" Hook & Cross-Promotion</h3>
+    <ul>
+      <li><strong>Fixing Initial Blur / Drop-off:</strong> YouTube viewer drop-off occurs in the first 5 to 10 seconds. We advise eliminating slow, blurry, or ambient cold opens. Always open videos with a <strong>high-energy 4K teaser</strong> (e.g. dolphin bow-riding, squall steering, entering turquoise anchorage) before the channel intro.</li>
+      <li><strong>Consistent Verbal Calls-to-Action:</strong> Seamlessly integrate on-camera promotions:
+        <blockquote style="background: #f1f5f9; border-left: 3px solid #0284c7; padding: 6px 12px; margin: 2mm 0; font-style: italic; font-size: 8.5pt;">
+          "If you want to sail with us on our catamaran or grab the official UV-gear we use during ocean passages, visit <strong>sailingatypic.com</strong> and use code <strong>[CUSTOM_CODE]</strong> for an exclusive community discount!"
+        </blockquote>
+      </li>
+      <li><strong>Multi-Platform Syndication:</strong> Repurpose long-form content into vertical 9:16 reels for <strong>Instagram, TikTok, and Facebook</strong> with tracked bio links.</li>
+    </ul>
+
+    <h3>2. Phased Project Implementation Timeline</h3>
+    <div class="timeline-container">
+      <div class="timeline-step">
+        <div class="timeline-badge">1</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Week 1: Custom UI/UX Mockup Design & Structural Wireframing</div>
+          <p style="font-size: 8pt; margin: 0;">
+            Subhan designs high-fidelity responsive mockups (Figma) showcasing the refined marine color palette, bold typography, desktop horizontal navigation bar, and restructured hero section.
+          </p>
+        </div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="timeline-badge">2</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Week 2: Shopify Theme Engineering & Booking Engine Restoration</div>
+          <p style="font-size: 8pt; margin: 0;">
+            Code the approved mockups on a staging theme. Repair the broken charter booking collection, fix the 404 "The crew" page, upgrade product photography, and integrate the split delivery tracker.
+          </p>
+        </div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="timeline-badge">3</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Week 3: CRO, Klaviyo Marketing Setup & Official Store Launch</div>
+          <p style="font-size: 8pt; margin: 0;">
+            Deploy automated abandoned cart funnels, install Judge.me reviews, configure discount tracking codes, conduct full cross-device testing, and execute a zero-downtime public launch.
+          </p>
+        </div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="timeline-badge">SEO</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Months 1 to 4: Comprehensive International SEO & Authority Growth</div>
+          <p style="font-size: 8pt; margin: 0;">
+            Ongoing campaign targeting high-intent bilingual keywords ("catamaran charter Caribbean with skipper", "transatlantic boat delivery"), schema markup, blog optimization, and maritime backlink outreach.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-box success" style="margin-top: 5mm;">
+      <div class="alert-title">🚀 Ready for Mockup Review & Commencement</div>
+      <p style="margin: 0; font-size: 8.5pt;">
+        The blueprint is complete. Sailing Atypic has the audience, the credibility, and the story. By modernizing the digital storefront, fixing broken funnels, and automating lead capture, we will turn viewers into lifelong customers.
+      </p>
+    </div>
+
+    <div class="page-footer">
+      <span>Prepared by Subhan — Lead Digital Strategist</span>
+      <span>Page 7</span>
+    </div>
+  </div>
+
+</body>
+</html>

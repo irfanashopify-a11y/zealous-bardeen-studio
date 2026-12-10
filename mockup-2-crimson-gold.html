@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KikiTextiles — Mockup 2: Crimson & Gold Atelier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #2A080D;
+      --crimson: #7F1D1D;
+      --gold: #F59E0B;
+      --gold-light: #FDE68A;
+      --cream: #FFFBEB;
+      --muted: #FCA5A5;
+      --card: rgba(69, 10, 10, 0.72);
+      --border: rgba(253, 230, 138, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: radial-gradient(circle at top right, #7F1D1D 0%, #2A080D 60%, #140305 100%);
+      color: var(--cream); min-height: 100vh; overflow-x: hidden;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+    /* Twinkling Gold Sparkles */
+    .sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+    .star {
+      position: absolute; color: var(--gold-light); opacity: 0;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.6); }
+      50% { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    .mockup-bar {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(20, 3, 5, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .mockup-badge { font-size: 12px; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .view-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--cream);
+      padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--gold); color: #1C1917; border-color: var(--gold); }
+
+    .ribbon-top {
+      background: linear-gradient(90deg, #B45309, #F59E0B, #B45309);
+      color: #1C1917; text-align: center; padding: 8px; font-size: 12px; font-weight: 700;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 40px; border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--gold-light); }
+    nav { display: flex; gap: 24px; font-size: 14px; }
+    nav a { color: var(--cream); text-decoration: none; opacity: 0.85; }
+    nav a:hover { color: var(--gold-light); opacity: 1; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .page-section { display: none; animation: fadeUp 0.4s ease; }
+    .page-section.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      border: 1px solid var(--border); border-radius: 20px; padding: 64px 48px;
+      background: linear-gradient(120deg, rgba(127, 29, 29, 0.8), rgba(28, 25, 23, 0.9));
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .hero h1 { font-size: 54px; line-height: 1.08; margin-bottom: 16px; color: var(--gold-light); }
+    .hero p { color: #FDE68A; opacity: 0.85; line-height: 1.6; margin-bottom: 28px; }
+    .btn-gold {
+      background: linear-gradient(135deg, #FDE68A, #D97706); color: #1C1917;
+      padding: 14px 30px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .btn-gold:hover { transform: scale(1.03); }
+
+    .ornament-card {
+      background: radial-gradient(circle at center, #991B1B, #450A0A);
+      border: 2px solid var(--gold); border-radius: 20px; padding: 32px; text-align: center;
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.25);
+    }
+    .ornament-circle {
+      width: 150px; height: 150px; margin: 0 auto 16px; border-radius: 50%;
+      background: conic-gradient(from 45deg, #F59E0B, #991B1B, #FDE68A, #7F1D1D, #F59E0B);
+      animation: spinSlow 14s linear infinite;
+      border: 3px solid var(--gold-light);
+    }
+    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(245, 158, 11, 0.2); }
+    .card-img { height: 180px; border-radius: 10px; margin-bottom: 12px; position: relative; overflow: hidden; }
+    .tag { position: absolute; top: 10px; left: 10px; background: var(--gold); color: #1C1917; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
+
+    /* PDP */
+    .pdp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+    .pdp-img {
+      height: 430px; border-radius: 18px; border: 2px solid var(--gold);
+      background: radial-gradient(circle at 30% 30%, #DC2626, #7F1D1D 60%, #2A080D);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--gold-light);
+    }
+    .swatch-row { display: flex; gap: 12px; margin: 16px 0 24px; }
+    .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .swatch.active { border-color: var(--gold-light); transform: scale(1.15); }
+    .countdown {
+      background: rgba(245, 158, 11, 0.12); border: 1px solid var(--gold);
+      padding: 12px 16px; border-radius: 10px; margin: 18px 0; font-size: 13px; color: var(--gold-light);
+    }
+    @media (max-width: 768px) { .hero, .pdp-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles"></div>
+
+  <div class="mockup-bar">
+    <div class="mockup-badge">Mockup 2 / 5 — Crimson & Gold Atelier (Holiday Couture)</div>
+    <div class="view-tabs">
+      <button class="tab-btn active" onclick="switchView('home', this)">Homepage</button>
+      <button class="tab-btn" onclick="switchView('pdp', this)">Product Page (PDP)</button>
+    </div>
+  </div>
+
+  <div class="ribbon-top">🎄 CHRISTMAS COUTURE EVENT: UP TO 40% OFF • 5 FREE SWATCHES • SAME-DAY SHIPPING 🎄</div>
+
+  <header>
+    <div class="logo">KikiTextiles</div>
+    <nav>
+      <a href="#" onclick="switchView('home')">Holiday Couture</a>
+      <a href="#" onclick="switchView('home')">Sequin & Velvet</a>
+      <a href="#" onclick="switchView('home')">Formal Wear</a>
+      <a href="#" onclick="switchView('pdp')">Featured PDP</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <div>
+          <h1>The Crimson & Gold Holiday Collection</h1>
+          <p>Opulent sequin on velvet, metallic lurex, and bridal satins curated for Christmas galas, winter formals, and festive ateliers.</p>
+          <button class="btn-gold" onclick="switchView('pdp')">Explore Crimson Sequin →</button>
+        </div>
+        <div class="ornament-card">
+          <div class="ornament-circle"></div>
+          <h3 style="color: var(--gold-light); font-size: 24px;">Royal Crimson Sequin</h3>
+          <p style="font-size: 13px; opacity: 0.8; margin-top: 6px;">Up to 40% Off This Week</p>
+        </div>
+      </div>
+
+      <h2 style="font-size: 34px; margin: 44px 0 8px; color: var(--gold-light);">Festive Atelier Picks</h2>
+      <div class="grid-4">
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #DC2626, #450A0A);"><span class="tag">40% OFF</span></div>
+          <h3>Crimson Sequin on Velvet</h3>
+          <p style="color: var(--gold-light); font-weight: 700; margin-top: 6px;">\$19.99 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #F59E0B, #78350F);"><span class="tag">GOLD</span></div>
+          <h3>Champagne Metallic Lurex</h3>
+          <p style="color: var(--gold-light); font-weight: 700; margin-top: 6px;">\$15.50 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #991B1B, #1C1917);"><span class="tag">COUTURE</span></div>
+          <h3>Ruby Stretch Crepe Satin</h3>
+          <p style="color: var(--gold-light); font-weight: 700; margin-top: 6px;">\$13.99 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #B45309, #451A03);"><span class="tag">NEW</span></div>
+          <h3>Baroque Gold Brocade</h3>
+          <p style="color: var(--gold-light); font-weight: 700; margin-top: 6px;">\$22.00 / yd</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pdp" class="page-section">
+      <div class="pdp-grid">
+        <div class="pdp-img">✨ Royal Crimson Sequin on Velvet</div>
+        <div>
+          <span style="color: var(--gold-light); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;">HOLIDAY BESTSELLER</span>
+          <h1 style="font-size: 42px; margin: 8px 0; color: var(--gold-light);">Royal Crimson Sequin on Velvet</h1>
+          <div style="font-size: 26px; font-weight: 700; margin-bottom: 14px;">\$19.99 / yd <s style="opacity: 0.5; font-size: 18px;">\$32.99</s></div>
+          <p style="opacity: 0.85; line-height: 1.6;">Plush stretch velvet embroidered with shimmering holiday sequins. Perfect for Christmas evening gowns, bodices, and luxury table runners.</p>
+          <div class="countdown">⏳ Order within <strong>4h 18m</strong> for Same-Day Holiday Processing!</div>
+          <div style="font-size: 13px; font-weight: 700;">Colorway:</div>
+          <div class="swatch-row">
+            <div class="swatch active" style="background: #DC2626;" onclick="pick(this)"></div>
+            <div class="swatch" style="background: #F59E0B;" onclick="pick(this)"></div>
+            <div class="swatch" style="background: #064E3B;" onclick="pick(this)"></div>
+            <div class="swatch" style="background: #1C1917;" onclick="pick(this)"></div>
+          </div>
+          <button class="btn-gold" style="width: 100%;" onclick="this.textContent='✓ Added 3 Yards to Bag!'">Add to Bag — \$19.99/yd</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sp = document.getElementById('sparkles');
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.textContent = '✦';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.top = Math.random() * 100 + 'vh';
+      s.style.fontSize = (10 + Math.random() * 14) + 'px';
+      s.style.animationDelay = Math.random() * 3 + 's';
+      sp.appendChild(s);
+    }
+    function switchView(id, btn) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelectorAll('.tab-btn')[id === 'home' ? 0 : 1].classList.add('active');
+    }
+    function pick(el) {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>

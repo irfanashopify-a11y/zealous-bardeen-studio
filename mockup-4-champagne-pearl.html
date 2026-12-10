@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KikiTextiles — Mockup 4: Champagne Snow & Pearl</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pearl: #FAF8F5;
+      --blush: #F3E5D8;
+      --rose: #B76E79;
+      --charcoal: #27272A;
+      --muted: #71717A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--pearl); color: var(--charcoal); min-height: 100vh; overflow-x: hidden;
+    }
+    h1, h2, h3 { font-family: 'Cinzel', serif; }
+
+    /* Bokeh Orbs */
+    .bokeh { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 229, 216, 0.8), rgba(183, 110, 121, 0.15));
+      filter: blur(8px); animation: drift 10s ease-in-out infinite alternate;
+    }
+    @keyframes drift { 0% { transform: translate(0, 0); } 100% { transform: translate(30px, -40px); } }
+
+    .mockup-bar {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid #E4E4E7;
+      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .view-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: #fff; border: 1px solid #D4D4D8; color: var(--charcoal);
+      padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); }
+
+    header {
+      position: relative; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 40px; border-bottom: 1px solid #E7E5E4;
+    }
+    .logo { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 700; letter-spacing: 0.12em; }
+    nav { display: flex; gap: 24px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+    nav a { color: var(--charcoal); text-decoration: none; }
+
+    .container { position: relative; z-index: 10; max-width: 1180px; margin: 0 auto; padding: 40px 24px; }
+    .page-section { display: none; animation: fade 0.4s ease; }
+    .page-section.active { display: block; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    .hero {
+      background: linear-gradient(135deg, #FFFFFF, var(--blush));
+      border: 1px solid #E7D8C9; border-radius: 24px; padding: 72px 48px;
+      text-align: center; box-shadow: 0 20px 50px rgba(183, 110, 121, 0.1);
+    }
+    .hero h1 { font-size: 48px; margin-bottom: 16px; color: var(--charcoal); }
+    .hero p { color: var(--muted); max-width: 580px; margin: 0 auto 28px; line-height: 1.7; }
+    .btn-rose {
+      background: var(--rose); color: #fff; border: none; padding: 14px 32px;
+      border-radius: 999px; font-weight: 600; cursor: pointer; letter-spacing: 0.05em;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; margin-top: 28px; }
+    .card {
+      background: #fff; border: 1px solid #E7E5E4; border-radius: 16px; padding: 16px;
+      cursor: pointer; transition: transform 0.25s;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card-img { height: 190px; border-radius: 12px; margin-bottom: 12px; }
+
+    /* PDP */
+    .pdp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
+    .pdp-img {
+      height: 440px; border-radius: 20px;
+      background: linear-gradient(135deg, #FFFBF5, #E7D8C9, #D6B4A1);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--charcoal);
+      border: 1px solid #E7D8C9;
+    }
+    @media (max-width: 768px) { .pdp-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bokeh">
+    <div class="orb" style="width: 220px; height: 220px; top: 10%; left: 5%;"></div>
+    <div class="orb" style="width: 300px; height: 300px; bottom: 10%; right: 8%; animation-delay: 2s;"></div>
+  </div>
+
+  <div class="mockup-bar">
+    <div style="font-size: 12px; font-weight: 700; color: var(--rose);">MOCKUP 4 / 5 — CHAMPAGNE SNOW & PEARL (WINTER BRIDAL & NYE)</div>
+    <div class="view-tabs">
+      <button class="tab-btn active" onclick="switchView('home', this)">Homepage</button>
+      <button class="tab-btn" onclick="switchView('pdp', this)">Product Page (PDP)</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="logo">KIKITEXTILES</div>
+    <nav>
+      <a href="#" onclick="switchView('home')">Winter Bridal</a>
+      <a href="#" onclick="switchView('home')">Liquid Satin</a>
+      <a href="#" onclick="switchView('home')">Rhinestones</a>
+      <a href="#" onclick="switchView('pdp')">Featured PDP</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <div style="font-size: 12px; color: var(--rose); font-weight: 700; letter-spacing: 0.15em; margin-bottom: 12px;">WINTER BRIDAL & NEW YEAR'S EVE</div>
+        <h1>Champagne Snow & Pearl</h1>
+        <p>Silky liquid bridal satins, pearl-beaded tulle, and rhinestone appliques for winter weddings and New Year's Eve soirées.</p>
+        <button class="btn-rose" onclick="switchView('pdp')">Shop Champagne Satin →</button>
+      </div>
+
+      <h2 style="font-size: 28px; margin: 44px 0 8px;">Winter Bridal & NYE Edit</h2>
+      <div class="grid-4">
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #FAF8F5, #E7D8C9);"></div>
+          <h3>Champagne Liquid Satin</h3>
+          <p style="color: var(--rose); font-weight: 600; margin-top: 6px;">\$13.50 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #F3E5D8, #B76E79);"></div>
+          <h3>Rose Gold Sequin Mesh</h3>
+          <p style="color: var(--rose); font-weight: 600; margin-top: 6px;">\$19.00 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #FFFFFF, #E4E4E7);"></div>
+          <h3>Snowflake Pearl Tulle</h3>
+          <p style="color: var(--rose); font-weight: 600; margin-top: 6px;">\$16.50 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #D4D4D8, #A1A1AA);"></div>
+          <h3>Crystal Rhinestone Bodice</h3>
+          <p style="color: var(--rose); font-weight: 600; margin-top: 6px;">\$29.99 / pc</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pdp" class="page-section">
+      <div class="pdp-grid">
+        <div class="pdp-img">🥂 Champagne Liquid Bridal Satin</div>
+        <div>
+          <span style="color: var(--rose); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;">WINTER BRIDAL COLLECTION</span>
+          <h1 style="font-size: 38px; margin: 10px 0;">Champagne Liquid Bridal Satin</h1>
+          <div style="font-size: 24px; color: var(--rose); font-weight: 700; margin-bottom: 16px;">\$13.50 / yd</div>
+          <p style="color: var(--muted); line-height: 1.7; margin-bottom: 24px;">Fluid, luminous drape with a soft pearl-like sheen. Includes 5 free swatches with every order and free US shipping over \$129.</p>
+          <button class="btn-rose" style="width: 100%;" onclick="this.textContent='✓ Added to Bag!'">Add to Bag — Same-Day Processing</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchView(id, btn) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelectorAll('.tab-btn')[id === 'home' ? 0 : 1].classList.add('active');
+    }
+  </script>
+</body>
+</html>

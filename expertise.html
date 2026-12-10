@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All 5 Expertise — SubhanShopifyExpert</title>
+  <link rel="stylesheet" href="portfolio.css" />
+</head>
+<body data-page="expertise">
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+
+  <div class="page-layer">
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="index.html" class="brand-mark">
+          <span class="brand-monogram">SA</span>
+          <span class="brand-name">
+            <span>SubhanShopifyExpert</span>
+            <span>5 Core eCommerce Disciplines</span>
+          </span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="shopify.html">Shopify Stores (17)</a></li>
+          <li><a href="expertise.html" class="active">All 5 Expertise</a></li>
+          <li><a href="index.html#proof">Verified Proof</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="shopify.html" class="btn btn-ghost btn-sm">Shopify Stores</a>
+          <a href="index.html#contact" class="btn btn-blue btn-sm">Book a Call</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="webgl-hero-spacer" aria-hidden="true">
+        <span class="scroll-hint">Scroll to explore ↓</span>
+      </div>
+
+      <section class="section" style="padding-top:54px;">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">Multi-Channel Capabilities</div>
+              <h1 class="section-title">Shopify, CRO, SEO, TikTok Shop &amp; eBay</h1>
+            </div>
+            <p class="section-desc">
+              Dedicated breakdown of each discipline. Proof screenshots and case metrics can be dropped in anytime.
+            </p>
+          </div>
+
+          <div class="expertise-grid" id="expertise-detail-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>© 2026 Subhan Aziz — SubhanShopifyExpert.</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">← Back to Homepage</a>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="webgl-scene.js"></script>
+  <script src="portfolio-data.js"></script>
+  <script src="portfolio.js"></script>
+</body>
+</html>

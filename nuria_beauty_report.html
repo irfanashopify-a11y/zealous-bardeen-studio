@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nuria Beauty — Brand Growth Audit &amp; Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #0F172A;
+    background: #FFFFFF;
+    font-size: 11.5px;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    color: #090D16;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2.5px solid #090D16;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .masthead-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    height: 30px;
+    width: auto;
+    object-fit: contain;
+  }
+  .masthead-divider {
+    width: 1.5px;
+    height: 26px;
+    background: #CBD5E1;
+  }
+  .doc-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #2563EB;
+  }
+  .doc-title-small {
+    font-size: 13px;
+    font-weight: 800;
+    color: #090D16;
+  }
+  .masthead-right {
+    text-align: right;
+    font-size: 10px;
+    color: #475569;
+  }
+  .masthead-right strong {
+    color: #090D16;
+    font-size: 11px;
+  }
+
+  /* HERO / CLIENT INTRO BLOCK */
+  .hero-block {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #2563EB;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .client-photo-wrap {
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .client-photo {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid #2563EB;
+    display: block;
+    margin: 0 auto 5px auto;
+  }
+  .client-caption {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #090D16;
+  }
+  .client-sub {
+    font-size: 8.5px;
+    color: #2563EB;
+    font-weight: 600;
+  }
+  .hero-text h1 {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .hero-text h1 span {
+    color: #2563EB;
+  }
+  .hero-text p {
+    font-size: 11px;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .fact-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fact-pill {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E40AF;
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* SECTION HEADERS */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    margin-top: 4px;
+  }
+  .sec-head h2 {
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #090D16;
+    border-left: 3.5px solid #2563EB;
+    padding-left: 8px;
+  }
+  .sec-head span {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748B;
+  }
+
+  /* BUSINESS SNAPSHOT + PRODUCT IMAGE */
+  .biz-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .block {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 7px;
+    padding: 11px 13px;
+  }
+  .block-tint {
+    background: #F0F7FF;
+    border: 1px solid #BFDBFE;
+  }
+  .block-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #090D16;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge-blue {
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .badge-black {
+    background: #090D16;
+    color: #FFFFFF;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  ul.pts {
+    list-style: none;
+  }
+  ul.pts li {
+    position: relative;
+    padding-left: 12px;
+    margin-bottom: 4.5px;
+    font-size: 10.8px;
+    color: #1E293B;
+  }
+  ul.pts li:last-child {
+    margin-bottom: 0;
+  }
+  ul.pts li::before {
+    content: "▪";
+    position: absolute;
+    left: 0;
+    color: #2563EB;
+    font-weight: 800;
+  }
+  .prod-showcase {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 7px;
+    padding: 10px;
+  }
+  .prod-img {
+    width: 100%;
+    height: 108px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-bottom: 7px;
+    border: 1px solid #E2E8F0;
+  }
+
+  /* 2-COL AUDIT BLOCKS */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* AUDIT TABLE */
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    margin-bottom: 10px;
+  }
+  table.clean-table th {
+    background: #090D16;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 7px 9px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  table.clean-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: top;
+    color: #1E293B;
+  }
+  table.clean-table tr:nth-child(even) td {
+    background: #F8FAFC;
+  }
+
+  /* 6 PILLAR BLOCKS */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .pillar-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid #2563EB;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .pillar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .pillar-head h3 {
+    font-size: 12px;
+    font-weight: 800;
+    color: #090D16;
+  }
+  .pillar-num {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #2563EB;
+    background: #EFF6FF;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .pillar-desc {
+    font-size: 10.3px;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+
+  .pillar-featured {
+    grid-column: 1 / -1;
+    background: #F0F7FF;
+    border: 1.5px solid #2563EB;
+    border-top: 4px solid #090D16;
+    border-radius: 7px;
+    padding: 12px 14px;
+  }
+  .pillar-featured .pts-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* SUPPORT & CTA BLOCK */
+  .cta-box {
+    background: #EFF6FF;
+    border: 1.5px solid #2563EB;
+    border-radius: 8px;
+    padding: 13px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .cta-box h3 {
+    font-size: 14px;
+    font-weight: 800;
+    color: #090D16;
+    margin-bottom: 4px;
+  }
+  .cta-box p {
+    font-size: 10.8px;
+    color: #1E293B;
+    margin-bottom: 6px;
+  }
+  .cta-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .cta-chip {
+    background: #FFFFFF;
+    border: 1px solid #93C5FD;
+    border-radius: 5px;
+    padding: 7px 10px;
+    width: 118px;
+  }
+  .cta-chip strong {
+    display: block;
+    font-size: 9.5px;
+    color: #2563EB;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .cta-chip span {
+    font-size: 10px;
+    color: #090D16;
+    font-weight: 600;
+  }
+
+  .footer-note {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #64748B;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="masthead">
+  <div class="masthead-left">
+    <img class="brand-logo" src="https://nuriabeauty.com/cdn/shop/files/Nuria_Logo_TM_Bottom_cropped_110x@2x.png?v=1614319893" alt="Nuria Beauty Logo">
+    <div class="masthead-divider"></div>
+    <div>
+      <div class="doc-tag">Storefront &amp; Omnichannel Growth Brief</div>
+      <div class="doc-title-small">Nuria Beauty — Scale &amp; Revenue Roadmap</div>
+    </div>
+  </div>
+  <div class="masthead-right">
+    Prepared for <strong>Naomi Furgiuele</strong><br>
+    nuriabeauty.com • Nov 28, 2026
+  </div>
+</div>
+
+<!-- CLIENT + BUSINESS INTRO -->
+<div class="hero-block">
+  <div class="client-photo-wrap">
+    <img class="client-photo" src="https://nuriabeauty.com/cdn/shop/files/Naomi_Furgiuele_Nuria_Beauty_4_Compressed_1_600x.jpg?v=1656340239" alt="Naomi Furgiuele">
+    <div class="client-caption">Naomi Furgiuele</div>
+    <div class="client-sub">Founder &amp; Chief Scientist</div>
+  </div>
+  <div class="hero-text">
+    <h1>Unlocking Next-Level Sales for <span>Nuria Beauty</span></h1>
+    <p>
+      Hi Naomi — we've been <strong>actively following Nuria Beauty for quite some time</strong> and closely reviewed <strong>nuriabeauty.com</strong> and your sales channels. Your clean, globally sourced skincare brand has strong product-market fit and a loyal mission-driven story, yet key storefront, TikTok Shop, social, and marketplace gaps are holding back daily revenue.
+    </p>
+    <div class="fact-pills">
+      <span class="fact-pill">30+ Clean Skincare SKUs</span>
+      <span class="fact-pill">Shopify + Klaviyo + Yotpo</span>
+      <span class="fact-pill">100% Vegan &amp; Derm-Tested</span>
+      <span class="fact-pill">High TikTok Shop &amp; eBay Upside</span>
+    </div>
+  </div>
+</div>
+
+<!-- BUSINESS OVERVIEW BLOCKS -->
+<div class="sec-head">
+  <h2>1. Your Business &amp; Product Foundation</h2>
+  <span>What We Observed on nuriabeauty.com</span>
+</div>
+
+<div class="biz-grid">
+  <div class="block block-tint">
+    <div class="block-title">
+      <span>Brand Positioning &amp; Catalog Strengths</span>
+      <span class="badge-blue">Strong Fit</span>
+    </div>
+    <ul class="pts">
+      <li><strong>Founder-Led Credibility:</strong> Backed by Chief Scientist Naomi Furgiuele, sourcing proven global botanicals with strict safety &amp; efficacy standards.</li>
+      <li><strong>Core Product Lines:</strong> <em>Defend</em> (exfoliator, moisturizer SPF 30, serum, essence), <em>Hydrate</em> (jelly night treatment, serum, toner), and <em>Calm</em> (facial mist).</li>
+      <li><strong>Smart Entry-Point Pricing:</strong> $9 travel-size minis and $29–$38 Ritual Kits/Sets—ideal impulse-buy offers for TikTok Shop and cart upsells.</li>
+      <li><strong>Mission Differentiator:</strong> Female &amp; minority founded, carbon neutral, and supports <em>Educating Girls Globally</em>—a strong hook for UGC &amp; email storytelling.</li>
+      <li><strong>Installed Tech Stack:</strong> Shopify, Klaviyo, Yotpo reviews, RevenueHunt Skincare Quiz, Bogos.io, Zooomy Back-in-Stock, and ShareASale.</li>
+    </ul>
+  </div>
+
+  <div class="prod-showcase">
+    <img class="prod-img" src="https://nuriabeauty.com/cdn/shop/files/Nuria_Beauty-Collections_1200x1200.jpg?v=1676043161" alt="Nuria Beauty Collections">
+    <div class="block-title" style="margin-bottom: 4px;">
+      <span>Current Storefront Snapshot</span>
+      <span class="badge-black">Audit</span>
+    </div>
+    <ul class="pts">
+      <li><strong>Theme:</strong> Legacy Shopify <em>Venture</em> (OS 1.0)</li>
+      <li><strong>Live Promo:</strong> 40% Off (code <code>HOLIDAYGLOW</code>)</li>
+      <li><strong>Footer Socials:</strong> FB, IG, X, Pinterest, YouTube (No TikTok link)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- KEY AUDIT FINDINGS -->
+<div class="sec-head">
+  <h2>2. Where Revenue Is Being Left on the Table</h2>
+  <span>Channel-by-Channel Findings</span>
+</div>
+
+<table class="clean-table">
+  <thead>
+    <tr>
+      <th style="width: 22%;">Channel</th>
+      <th style="width: 44%;">Current State Observed</th>
+      <th style="width: 34%;">Immediate Growth Opportunity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Shopify &amp; Black Friday</strong></td>
+      <td>Legacy <em>Venture</em> theme limits mobile speed &amp; modular CRO; promo relies on a basic banner without countdown urgency or tiered bundle upsells.</td>
+      <td>Upgrade to OS 2.0 layout with sticky Add-to-Cart, bundle builder &amp; high-urgency seasonal landing blocks.</td>
+    </tr>
+    <tr>
+      <td><strong>TikTok &amp; TikTok Shop</strong></td>
+      <td>Not linked on nuriabeauty.com; TikTok Shop &amp; affiliate creator engine are not yet driving consistent daily orders.</td>
+      <td>Launch TikTok Shop catalog featuring $9 minis &amp; $29–$38 kits + creator seeding for viral conversion.</td>
+    </tr>
+    <tr>
+      <td><strong>Facebook &amp; Instagram</strong></td>
+      <td>Instagram has solid branding, while Facebook posting frequency and cross-channel Reels/video consistency need a steady cadence.</td>
+      <td>Consistent weekly content calendar across FB, IG &amp; TikTok to convert followers into repeat buyers.</td>
+    </tr>
+    <tr>
+      <td><strong>Klaviyo &amp; SEO</strong></td>
+      <td>Klaviyo &amp; Yotpo are installed, but seasonal campaign volume and non-branded organic search visibility can be scaled further.</td>
+      <td>Automated replenishment/abandonment flows + clean-beauty keyword optimization on collection &amp; product pages.</td>
+    </tr>
+    <tr>
+      <td><strong>eBay Marketplace</strong></td>
+      <td>No active branded eBay storefront capturing marketplace-first skincare buyers.</td>
+      <td>Launch branded eBay listings &amp; multi-packs to generate steady, incremental daily sales.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="footer-note">
+  <span>Note: Private Shopify monthly revenue &amp; ad metrics are not publicly visible; full KPI benchmarking is included in our complimentary audit.</span>
+  <span>Page 1 of 2</span>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page-break"></div>
+
+<div class="masthead">
+  <div class="masthead-left">
+    <img class="brand-logo" src="https://nuriabeauty.com/cdn/shop/files/Nuria_Logo_TM_Bottom_cropped_110x@2x.png?v=1614319893" alt="Nuria Beauty Logo">
+    <div class="masthead-divider"></div>
+    <div>
+      <div class="doc-tag">Execution Plan &amp; Roadmap</div>
+      <div class="doc-title-small">6-Pillar Growth System + Timeline</div>
+    </div>
+  </div>
+  <div class="masthead-right">
+    Prepared for <strong>Naomi Furgiuele</strong><br>
+    nuriabeauty.com • Nov 28, 2026
+  </div>
+</div>
+
+<div class="sec-head">
+  <h2>3. How We Will Grow Nuria Beauty</h2>
+  <span>Full-Stack E-Commerce &amp; Marketplace Execution</span>
+</div>
+
+<div class="pillar-grid">
+  <div class="pillar-featured">
+    <div class="pillar-head">
+      <h3>TikTok Shop Setup, Brand Partnership &amp; Viral Sales Engine</h3>
+      <span class="badge-blue">Primary Growth Focus</span>
+    </div>
+    <p class="pillar-desc">
+      We work hands-on with skincare &amp; beauty brands to turn TikTok Shop into a predictable, high-margin revenue channel—especially suited for Nuria Beauty's $9 travel minis and $29–$38 Ritual Kits.
+    </p>
+    <div class="pts-cols">
+      <ul class="pts">
+        <li><strong>End-to-End Shop Setup &amp; Sync:</strong> Full TikTok Seller Center configuration, compliance, and real-time Shopify inventory/order sync.</li>
+        <li><strong>Hero SKU &amp; Bundle Strategy:</strong> Structuring $9 minis as low-friction trial hooks and $29–$38 kits as high-AOV TikTok Shop exclusive bundles.</li>
+        <li><strong>Creator &amp; Affiliate Seeding:</strong> Recruiting vetted beauty/skincare creators on commission to produce authentic UGC &amp; shoppable product reviews.</li>
+      </ul>
+      <ul class="pts">
+        <li><strong>Shoppable Video &amp; Hook Testing:</strong> Short-form routines, ingredient spotlights, and Black Friday/holiday offer hooks linked directly to checkout.</li>
+        <li><strong>On-Site &amp; Cross-Channel Integration:</strong> Adding TikTok directly to nuriabeauty.com and repurposing winning TikToks to IG Reels &amp; FB.</li>
+        <li><strong>Dedicated Brand Management:</strong> Ongoing catalog optimization, affiliate payouts, campaign tracking, and daily sales scaling.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-head">
+      <h3>Shopify Redesign &amp; CRO</h3>
+      <span class="pillar-num">02</span>
+    </div>
+    <p class="pillar-desc">Modernize from Venture (OS 1.0) to a fast, mobile-first Shopify OS 2.0 storefront engineered for beauty conversion.</p>
+    <ul class="pts">
+      <li>High-converting Black Friday &amp; seasonal hero sections</li>
+      <li>Sticky Add-to-Cart, Yotpo review badges &amp; trust bars</li>
+      <li>In-cart upsells &amp; ritual bundle tiers to lift Average Order Value</li>
+    </ul>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-head">
+      <h3>Klaviyo Email &amp; SMS Campaigns</h3>
+      <span class="pillar-num">03</span>
+    </div>
+    <p class="pillar-desc">Turn one-time shoppers and Skincare Quiz leads into repeat subscribers through automated retention.</p>
+    <ul class="pts">
+      <li>High-impact holiday, Black Friday &amp; product-launch campaigns</li>
+      <li>Welcome, Cart/Browse Abandonment &amp; 30-day Replenishment flows</li>
+      <li>VIP customer segmentation &amp; win-back sequences</li>
+    </ul>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-head">
+      <h3>Technical &amp; On-Page SEO</h3>
+      <span class="pillar-num">04</span>
+    </div>
+    <p class="pillar-desc">Capture high-intent shoppers searching for clean, vegan, derm-tested skincare organically.</p>
+    <ul class="pts">
+      <li>Keyword-optimized collection &amp; product titles/descriptions</li>
+      <li>Product schema markup, image alt-text &amp; Core Web Vitals fixes</li>
+      <li>Skincare blog articles linking directly to bestselling SKUs</li>
+    </ul>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-head">
+      <h3>Social Media Posting (FB, IG, TikTok)</h3>
+      <span class="pillar-num">05</span>
+    </div>
+    <p class="pillar-desc">Keep all social channels active with consistent, conversion-focused content that builds community and traffic.</p>
+    <ul class="pts">
+      <li>Consistent weekly posting across Facebook, Instagram &amp; TikTok</li>
+      <li>Ingredient education, founder story &amp; seasonal promo Reels</li>
+      <li>Active comment engagement &amp; link-in-bio funnel optimization</li>
+    </ul>
+  </div>
+
+  <div class="pillar-card" style="grid-column: 1 / -1;">
+    <div class="pillar-head">
+      <h3>eBay Marketplace Sales Generation</h3>
+      <span class="pillar-num">06</span>
+    </div>
+    <p class="pillar-desc">Tap into ready-to-buy beauty shoppers on eBay to add a reliable secondary revenue stream alongside your DTC store.</p>
+    <ul class="pts">
+      <li>Branded eBay storefront with SEO-optimized product listings, strategic multi-pack bundles, promoted listings &amp; automated inventory sync.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sec-head">
+  <h2>4. Next Steps — Meeting, Complete Audit &amp; Portfolio</h2>
+  <span>Let's Discuss How We Can Scale Nuria Beauty</span>
+</div>
+
+<div class="cta-box">
+  <div>
+    <h3>Interested in Growing Nuria Beauty Together? Let's Have a Quick Meeting</h3>
+    <p>
+      If you're interested, we'd love to schedule a brief 15-minute meeting with you. We will share our <strong>complete brand portfolio</strong>, walk you through a <strong>full, in-depth audit</strong> of your Shopify store, TikTok Shop, Klaviyo, SEO, social channels, and eBay potential—and show you how we work hands-on with brands for ongoing growth.
+    </p>
+  </div>
+  <div class="cta-actions">
+    <div class="cta-chip">
+      <strong>Step 1</strong>
+      <span>Book a Quick Meeting</span>
+    </div>
+    <div class="cta-chip">
+      <strong>Step 2</strong>
+      <span>Complete Audit + Portfolio</span>
+    </div>
+    <div class="cta-chip">
+      <strong>Step 3</strong>
+      <span>Ongoing Brand Growth</span>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <span>Nuria Beauty • Prepared for Naomi Furgiuele</span>
+  <span>Page 2 of 2</span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sailing Atypic - 3 Unique UI/UX Redesign Concepts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-studio: #070c12;
+      --panel-studio: #0f172a;
+      --border-studio: #1e293b;
+      --accent-studio: #0284c7;
+      --text-studio: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-studio);
+      color: var(--text-studio);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Top Studio Controller Bar */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-studio);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-badge {
+      background: #0284c7;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .studio-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .studio-title span {
+      color: #38bdf8;
+    }
+
+    .concept-nav {
+      display: flex;
+      background: #090e17;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .concept-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .concept-btn:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .concept-btn.active {
+      background: #0284c7;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+    }
+
+    .device-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .device-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .device-btn.active, .device-btn:hover {
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      border-color: #38bdf8;
+    }
+
+    .specs-trigger-btn {
+      background: #10b981;
+      color: #064e3b;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .specs-trigger-btn:hover {
+      background: #34d399;
+    }
+
+    /* Viewport Stage Frame */
+    .viewport-stage {
+      padding: 24px 16px 60px 16px;
+      display: flex;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .mockup-container {
+      width: 100%;
+      max-width: 1380px;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1);
+      transition: max-width 0.3s ease;
+    }
+
+    .mockup-container.laptop {
+      max-width: 1024px;
+    }
+
+    .mockup-container.tablet {
+      max-width: 768px;
+    }
+
+    .mockup-container.mobile {
+      max-width: 390px;
+    }
+
+    /* Info Bar for Active Concept */
+    .concept-overview-bar {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #fff;
+    }
+
+    .concept-badge-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #38bdf8;
+    }
+
+    .concept-title-lg {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .concept-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 3px 10px;
+      border-radius: 14px;
+    }
+
+    /* Common Utility Styles inside Mockups */
+    .mockup-view {
+      display: none;
+    }
+
+    .mockup-view.active {
+      display: block;
+    }
+
+    /* =========================================================================
+       CONCEPT 01: MODERN OCEANIC LUXURY & CHARTER (Dark, Frosted Glass, Gold)
+       ========================================================================= */
+    .c1-theme {
+      background-color: #081119;
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .c1-nav-top {
+      background: #04090e;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 6px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .c1-ticker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .c1-pulse {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .c1-header {
+      background: rgba(8, 17, 25, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 16px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .c1-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .c1-logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #0284c7, #00A3C4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .c1-menu {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      list-style: none;
+    }
+
+    .c1-menu a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .c1-menu a:hover, .c1-menu a.active {
+      color: #38bdf8;
+    }
+
+    .c1-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .c1-btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      padding: 9px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .c1-btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.5);
+    }
+
+    /* Hero Section C1 */
+    .c1-hero {
+      position: relative;
+      min-height: 580px;
+      background: linear-gradient(180deg, rgba(8,17,25,0.3) 0%, rgba(8,17,25,0.95) 100%),
+                  url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+      padding: 70px 40px 60px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .c1-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .c1-hero-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ffffff;
+      max-width: 860px;
+      margin-bottom: 16px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .c1-hero-title span {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .c1-hero-desc {
+      font-size: 16px;
+      color: #cbd5e1;
+      max-width: 640px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    /* Floating Booking Glass Widget on Hero */
+    .c1-booking-widget {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: center;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .c1-widget-item {
+      text-align: left;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      padding-right: 12px;
+    }
+
+    .c1-widget-item:last-child {
+      border-right: none;
+    }
+
+    .c1-widget-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .c1-widget-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* C1 Section: Split Delivery Dashboard */
+    .c1-section {
+      padding: 60px 40px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .c1-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 32px;
+      background: #0d1926;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .c1-split-info {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .c1-badge-gold {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      width: fit-content;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .c1-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .c1-stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+
+    .c1-stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .c1-stat-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .c1-map-container {
+      background: #09131d;
+      min-height: 320px;
+      position: relative;
+      background: radial-gradient(circle at center, #132d4b 0%, #060e17 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Radar circle graphics */
+    .c1-radar-circle {
+      position: absolute;
+      border: 1px dashed rgba(56, 189, 248, 0.2);
+      border-radius: 50%;
+    }
+
+    /* C1 Section: Featured Merch Carousel */
+    .c1-merch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+
+    .c1-product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .c1-product-card {
+      background: #0c1622;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .c1-product-card:hover {
+      transform: translateY(-4px);
+      border-color: #0284c7;
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.2);
+    }
+
+    .c1-prod-img {
+      height: 200px;
+      background: #142232 center/cover no-repeat;
+      position: relative;
+    }
+
+    .c1-prod-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .c1-prod-info {
+      padding: 14px;
+    }
+
+    .c1-prod-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .c1-prod-price {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* =========================================================================
+       CONCEPT 02: DYNAMIC EXPEDITION & CREATOR HUB (High Energy, Video First, Split-Hero)
+       ========================================================================= */
+    .c2-theme {
+      background-color: #0d1117;
+      color: #e6edf3;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .c2-banner {
+      background: linear-gradient(90deg, #d97706, #ef4444);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 24px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .c2-header {
+      background: #161b22;
+      border-bottom: 2px solid #30363d;
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .c2-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .c2-logo span {
+      color: #38bdf8;
+    }
+
+    .c2-nav {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .c2-nav a {
+      color: #8b949e;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      transition: color 0.2s;
+    }
+
+    .c2-nav a:hover, .c2-nav a.active {
+      color: #58a6ff;
+    }
+
+    /* C2 Hero: Asymmetrical Split Video & Live Tracking Radar */
+    .c2-hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      min-height: 520px;
+      background: #0d1117;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .c2-hero-left {
+      padding: 50px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .c2-tag-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      width: fit-content;
+      margin-bottom: 16px;
+    }
+
+    .c2-live-dot {
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .c2-hero-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .c2-hero-desc {
+      font-size: 15px;
+      color: #8b949e;
+      line-height: 1.6;
+      margin-bottom: 28px;
+      max-width: 500px;
+    }
+
+    .c2-cta-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .c2-btn-accent {
+      background: #238636;
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 12.5px;
+      letter-spacing: 0.5px;
+    }
+
+    .c2-btn-outline {
+      background: transparent;
+      color: #58a6ff;
+      border: 1px solid #388bfd;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 12.5px;
+      letter-spacing: 0.5px;
+    }
+
+    .c2-hero-right {
+      background: #161b22;
+      border-left: 1px solid #30363d;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c2-video-embed {
+      flex: 1;
+      background: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80') center/cover no-repeat;
+      position: relative;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .c2-play-btn {
+      width: 64px;
+      height: 64px;
+      background: rgba(239, 68, 68, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
+      transition: transform 0.2s;
+    }
+
+    .c2-play-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .c2-play-icon {
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-left: 18px solid white;
+      margin-left: 4px;
+    }
+
+    .c2-telemetry-bar {
+      background: #0d1117;
+      padding: 14px 20px;
+      border-top: 1px solid #30363d;
+      display: flex;
+      justify-content: space-around;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+
+    .c2-telemetry-item {
+      text-align: center;
+    }
+
+    .c2-telemetry-val {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .c2-telemetry-lbl {
+      color: #6e7681;
+      font-size: 9.5px;
+      text-transform: uppercase;
+    }
+
+    /* C2 Community & YouTube Grid */
+    .c2-section {
+      padding: 50px 36px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .c2-video-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .c2-vid-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .c2-vid-thumb {
+      height: 160px;
+      background: #21262d center/cover no-repeat;
+      position: relative;
+    }
+
+    .c2-vid-duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .c2-vid-body {
+      padding: 14px;
+    }
+
+    .c2-vid-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f0f6fc;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    /* =========================================================================
+       CONCEPT 03: COASTAL MEDITERRANEAN MINIMALIST (Clean Light/Sand, Air, High-CRO)
+       ========================================================================= */
+    .c3-theme {
+      background-color: #FAF8F5;
+      color: #1F2937;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .c3-topbar {
+      background: #1e3a5f;
+      color: #e0f2fe;
+      font-size: 11.5px;
+      padding: 8px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .c3-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .c3-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #0f172a;
+    }
+
+    .c3-logo span {
+      color: #0284c7;
+    }
+
+    .c3-menu {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .c3-menu a {
+      color: #4b5563;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .c3-menu a:hover, .c3-menu a.active {
+      color: #0284c7;
+      font-weight: 600;
+    }
+
+    .c3-btn-reserve {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    /* C3 Hero: Editorial Asymmetrical Magazine Grid */
+    .c3-hero {
+      padding: 60px 40px;
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .c3-hero-sub {
+      color: #0284c7;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .c3-hero-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #0f172a;
+      margin-bottom: 18px;
+    }
+
+    .c3-hero-p {
+      font-size: 16px;
+      color: #4b5563;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .c3-trust-row {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .c3-trust-stat {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .c3-trust-stat strong {
+      display: block;
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .c3-hero-visual {
+      position: relative;
+    }
+
+    .c3-img-main {
+      width: 100%;
+      height: 380px;
+      background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80') center/cover no-repeat;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+
+    .c3-floating-card {
+      position: absolute;
+      bottom: -20px;
+      left: -20px;
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      border: 1px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* C3 Charter Cabins Grid */
+    .c3-section {
+      background: #ffffff;
+      padding: 60px 40px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .c3-section-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .c3-section-head {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 40px auto;
+    }
+
+    .c3-charter-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .c3-charter-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      transition: 0.25s;
+    }
+
+    .c3-charter-card:hover {
+      box-shadow: 0 16px 32px rgba(0,0,0,0.08);
+      transform: translateY(-4px);
+    }
+
+    .c3-charter-img {
+      height: 200px;
+      background: #cbd5e1 center/cover no-repeat;
+      position: relative;
+    }
+
+    .c3-charter-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .c3-charter-body {
+      padding: 20px;
+    }
+
+    .c3-charter-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .c3-charter-features {
+      list-style: none;
+      font-size: 12.5px;
+      color: #64748b;
+      margin: 12px 0 18px 0;
+    }
+
+    .c3-charter-features li {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .c3-charter-price {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .c3-price-amount {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0284c7;
+    }
+
+    /* Design Specs Modal Drawer */
+    .specs-drawer {
+      position: fixed;
+      top: 0;
+      right: -500px;
+      width: 480px;
+      max-width: 90vw;
+      height: 100vh;
+      background: #0f172a;
+      border-left: 1px solid #1e293b;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.6);
+      z-index: 2000;
+      transition: right 0.3s ease;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .specs-drawer.open {
+      right: 0;
+    }
+
+    .specs-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 20px;
+    }
+
+    .specs-close-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Comparison Table in Specs */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin: 16px 0;
+    }
+
+    .comp-table th {
+      background: #1e293b;
+      color: #94a3b8;
+      text-align: left;
+      padding: 8px;
+    }
+
+    .comp-table td {
+      border-bottom: 1px solid #1e293b;
+      padding: 8px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STUDIO CONTROL BAR ==================== -->
+  <header class="studio-header">
+    <div class="studio-brand">
+      <span class="studio-badge">SUBHAN ARCHITECT</span>
+      <div class="studio-title">Sailing Atypic <span>Concept Studio</span></div>
+    </div>
+
+    <!-- 3 Unique Mockup Switchers -->
+    <nav class="concept-nav">
+      <button class="concept-btn active" onclick="switchConcept('concept-1')">
+        <span>01</span> Oceanic Luxury (Dark)
+      </button>
+      <button class="concept-btn" onclick="switchConcept('concept-2')">
+        <span>02</span> Creator & Radar Hub
+      </button>
+      <button class="concept-btn" onclick="switchConcept('concept-3')">
+        <span>03</span> Mediterranean Coastal (Light)
+      </button>
+    </nav>
+
+    <!-- Viewport & Info Controls -->
+    <div class="device-controls">
+      <button class="device-btn active" onclick="setDevice('desktop')">Desktop (1440px)</button>
+      <button class="device-btn" onclick="setDevice('laptop')">Laptop (1024px)</button>
+      <button class="device-btn" onclick="setDevice('tablet')">Tablet (768px)</button>
+      <button class="device-btn" onclick="setDevice('mobile')">Mobile (390px)</button>
+      <button class="specs-trigger-btn" onclick="toggleSpecs()">Design Rationale & Specs 📋</button>
+    </div>
+  </header>
+
+  <!-- ==================== ACTIVE CONCEPT INFO STRIP ==================== -->
+  <div class="concept-overview-bar" id="concept-info-bar">
+    <div>
+      <div class="concept-badge-tag" id="concept-subtitle">CONCEPT 01 DIRECTION</div>
+      <div class="concept-title-lg" id="concept-heading">Modern Oceanic Luxury & Charter Booking Engine</div>
+    </div>
+    <div class="concept-tags" id="concept-pills">
+      <span class="tag-pill">Target: High-Ticket Charters</span>
+      <span class="tag-pill">Palette: Deep Ocean #0B131B + Azure #0284C7</span>
+      <span class="tag-pill">UI: Glassmorphism Floating Booking Bar</span>
+    </div>
+  </div>
+
+  <!-- ==================== STAGE CONTAINER ==================== -->
+  <main class="viewport-stage">
+    <div class="mockup-container" id="mockup-frame">
+
+      <!-- ###############################################################
+           CONCEPT 01: MODERN OCEANIC LUXURY & CHARTER (Dark, Frosted Glass)
+           ############################################################### -->
+      <section id="concept-1" class="mockup-view c1-theme active">
+        <!-- Top Status Ticker -->
+        <div class="c1-nav-top">
+          <div class="c1-ticker">
+            <div class="c1-pulse"></div>
+            <span>OFFSHORE PASSAGE IN PROGRESS:</span> France 🇫🇷 → Martinique 🇲🇶 (~4,300 nm aboard BALI 4.4)
+          </div>
+          <div style="display: flex; gap: 16px;">
+            <span>Currency: <strong>CAD ($)</strong></span>
+            <span>Language: <strong>EN | FR</strong></span>
+          </div>
+        </div>
+
+        <!-- Sticky Header (Horizontal Desktop Nav - No Hamburger) -->
+        <header class="c1-header">
+          <div class="c1-logo">
+            <div class="c1-logo-icon">⛵</div>
+            <span>SAILING ATYPIC</span>
+          </div>
+          <ul class="c1-menu">
+            <li><a href="#" class="active">Home</a></li>
+            <li><a href="#">Sailing Holidays</a></li>
+            <li><a href="#">Official Shop</a></li>
+            <li><a href="#">Boat Delivery</a></li>
+            <li><a href="#">The Crew & Story</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+          <div class="c1-header-actions">
+            <span style="font-size: 16px; cursor: pointer;">🔍</span>
+            <span style="font-size: 16px; cursor: pointer;">🛒 (0)</span>
+            <button class="c1-btn-primary">Book Vacation</button>
+          </div>
+        </header>
+
+        <!-- Hero Section with Dual CTA and Floating Glass Booking Bar -->
+        <div class="c1-hero">
+          <div class="c1-hero-badge">Dare To Live An Atypic Life • Since 2019</div>
+          <h1 class="c1-hero-title">Experience Uncharted Freedom Aboard Our <span>Luxury Catamaran</span></h1>
+          <p class="c1-hero-desc">
+            Sail through turquoise Caribbean waters with founders Véro, Patrice & Windy. Intimate cabin getaways, private yacht charters, and certified offshore deliveries.
+          </p>
+
+          <!-- Floating Glassmorphism Booking Bar -->
+          <div class="c1-booking-widget">
+            <div class="c1-widget-item">
+              <div class="c1-widget-label">Destination / Area</div>
+              <div class="c1-widget-val">Martinique & Grenadines 🌴</div>
+            </div>
+            <div class="c1-widget-item">
+              <div class="c1-widget-label">Experience Type</div>
+              <div class="c1-widget-val">Private Cabin / Full Charter ⛵</div>
+            </div>
+            <div class="c1-widget-item">
+              <div class="c1-widget-label">Select Season / Dates</div>
+              <div class="c1-widget-val">Jan – April 2027 (Openings) 📅</div>
+            </div>
+            <div>
+              <button class="c1-btn-primary" style="padding: 12px 24px; font-size: 14px;">Explore Cabins</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modern Split Delivery Dashboard -->
+        <div class="c1-section">
+          <div class="c1-split-grid">
+            <div class="c1-split-info">
+              <div class="c1-badge-gold">Live PredictWind Telemetry</div>
+              <h2 style="font-family: 'Montserrat', sans-serif; font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 12px;">
+                Atlantic Ocean Passage Tracker
+              </h2>
+              <p style="color: #94a3b8; font-size: 14px; line-height: 1.6;">
+                Track Patrice and the crew in real time as they deliver a brand-new BALI 4.4 catamaran from La Rochelle, France across 4,300 nautical miles to the Caribbean.
+              </p>
+
+              <div class="c1-stat-grid">
+                <div class="c1-stat-box">
+                  <div class="c1-stat-num">3,140 nm</div>
+                  <div class="c1-stat-lbl">Distance Logged</div>
+                </div>
+                <div class="c1-stat-box">
+                  <div class="c1-stat-num">8.4 kts</div>
+                  <div class="c1-stat-lbl">Current Speed (SOG)</div>
+                </div>
+                <div class="c1-stat-box">
+                  <div class="c1-stat-num">18 kts NE</div>
+                  <div class="c1-stat-lbl">Trade Winds</div>
+                </div>
+                <div class="c1-stat-box">
+                  <div class="c1-stat-num">Starlink ON</div>
+                  <div class="c1-stat-lbl">Connectivity Active</div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 12px;">
+                <button class="c1-btn-primary" style="padding: 8px 16px;">Open Full-Screen Radar</button>
+                <button style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Read Captain's Log</button>
+              </div>
+            </div>
+
+            <div class="c1-map-container">
+              <div class="c1-radar-circle" style="width: 140px; height: 140px;"></div>
+              <div class="c1-radar-circle" style="width: 260px; height: 260px;"></div>
+              <div style="position: relative; z-index: 2; text-align: center;">
+                <div style="font-size: 32px; margin-bottom: 8px;">⛵</div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #38bdf8; font-weight: 700;">
+                  LAT 19°12.4'N • LON 48°36.1'W
+                </div>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Mid-Atlantic Crossing • All Systems Nominal</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Curated Merchandise Section (Moved UP per Subhan's request) -->
+        <div class="c1-section" style="padding-top: 0;">
+          <div class="c1-merch-header">
+            <div>
+              <div style="color: #0284c7; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px;">Official Gear</div>
+              <h2 style="font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 800; color: #fff;">Tested Across Oceans</h2>
+            </div>
+            <a href="#" style="color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600;">View Full Boutique (17 Items) →</a>
+          </div>
+
+          <div class="c1-product-grid">
+            <div class="c1-product-card">
+              <div class="c1-prod-img" style="background-image: url('https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80');">
+                <span class="c1-prod-tag">Best Seller</span>
+              </div>
+              <div class="c1-prod-info">
+                <div class="c1-prod-title">Atypic Waterproof Dry Bag (30L)</div>
+                <div style="color: #f59e0b; font-size: 12px; margin-bottom: 6px;">★★★★★ (48 Reviews)</div>
+                <div class="c1-prod-price">$64.00 CAD</div>
+              </div>
+            </div>
+
+            <div class="c1-product-card">
+              <div class="c1-prod-img" style="background-image: url('https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80');">
+                <span class="c1-prod-tag">UV50+ Protection</span>
+              </div>
+              <div class="c1-prod-info">
+                <div class="c1-prod-title">Offshore Quick-Dry Technical Hoodie</div>
+                <div style="color: #f59e0b; font-size: 12px; margin-bottom: 6px;">★★★★★ (32 Reviews)</div>
+                <div class="c1-prod-price">$78.00 CAD</div>
+              </div>
+            </div>
+
+            <div class="c1-product-card">
+              <div class="c1-prod-img" style="background-image: url('https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80');">
+              </div>
+              <div class="c1-prod-info">
+                <div class="c1-prod-title">Atypic Embroidered Sailing Cap</div>
+                <div style="color: #f59e0b; font-size: 12px; margin-bottom: 6px;">★★★★★ (19 Reviews)</div>
+                <div class="c1-prod-price">$34.00 CAD</div>
+              </div>
+            </div>
+
+            <div class="c1-product-card">
+              <div class="c1-prod-img" style="background-image: url('https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80');">
+                <span class="c1-prod-tag">New</span>
+              </div>
+              <div class="c1-prod-info">
+                <div class="c1-prod-title">Nomad Insulated Marine Flask (1L)</div>
+                <div style="color: #f59e0b; font-size: 12px; margin-bottom: 6px;">★★★★★ (14 Reviews)</div>
+                <div class="c1-prod-price">$42.00 CAD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ###############################################################
+           CONCEPT 02: DYNAMIC EXPEDITION & RADAR HUB (Video First, Split-Hero)
+           ############################################################### -->
+      <section id="concept-2" class="mockup-view c2-theme">
+        <!-- Urgent Promo Banner -->
+        <div class="c2-banner">
+          🔥 SPECIAL CODE <strong>[ATYPIC15]</strong>: GET 15% OFF ALL GEAR + EARLY ACCESS TO CARIBBEAN CABIN WEEKS
+        </div>
+
+        <!-- Technical Explorer Header -->
+        <header class="c2-header">
+          <div class="c2-logo">
+            <span>[ATYPIC]</span> EXPEDITIONS
+          </div>
+          <ul class="c2-nav">
+            <li><a href="#" class="active">Live Passage</a></li>
+            <li><a href="#">Catamaran Charters</a></li>
+            <li><a href="#">Expedition Shop</a></li>
+            <li><a href="#">YouTube Vlogs</a></li>
+            <li><a href="#">VIP Patreon</a></li>
+          </ul>
+          <div>
+            <button class="c2-btn-accent">Join The Crew</button>
+          </div>
+        </header>
+
+        <!-- Asymmetrical Split Hero: Founder Video & Live Offshore Radar -->
+        <div class="c2-hero">
+          <div class="c2-hero-left">
+            <div class="c2-tag-live">
+              <div class="c2-live-dot"></div>
+              BROADCASTING FROM THE ATLANTIC
+            </div>
+            <h1 class="c2-hero-title">NO EXPERIENCE TO OCEAN PASSAGES</h1>
+            <p class="c2-hero-desc">
+              Watch Véronique, Patrice, and Windy document life aboard their 40ft catamaran. Step inside our world or book your bunk for our upcoming Caribbean passages.
+            </p>
+            <div class="c2-cta-group">
+              <button class="c2-btn-accent">Book Catamaran Berth</button>
+              <button class="c2-btn-outline">Watch Latest Vlogs (200k+)</button>
+            </div>
+          </div>
+
+          <div class="c2-hero-right">
+            <div class="c2-video-embed">
+              <div class="c2-play-btn" title="Watch Founder Intro Video">
+                <div class="c2-play-icon"></div>
+              </div>
+              <div style="position: absolute; bottom: 12px; left: 16px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">
+                ▶ WATCH: "Why We Left Everything In 2019" (1:45)
+              </div>
+            </div>
+
+            <div class="c2-telemetry-bar">
+              <div class="c2-telemetry-item">
+                <div class="c2-telemetry-val">BALI 4.4</div>
+                <div class="c2-telemetry-lbl">Vessel Type</div>
+              </div>
+              <div class="c2-telemetry-item">
+                <div class="c2-telemetry-val">4,300 NM</div>
+                <div class="c2-telemetry-lbl">Total Voyage</div>
+              </div>
+              <div class="c2-telemetry-item">
+                <div class="c2-telemetry-val">73% COMPLETED</div>
+                <div class="c2-telemetry-lbl">Mission Progress</div>
+              </div>
+              <div class="c2-telemetry-item">
+                <div class="c2-telemetry-val">MARTINIQUE</div>
+                <div class="c2-telemetry-lbl">ETA in 4 Days</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Curated YouTube & Patreon Community Grid -->
+        <div class="c2-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; padding-bottom: 14px;">
+            <div style="font-size: 18px; font-weight: 700; text-transform: uppercase;">Latest Episodes & Ocean Logs</div>
+            <button class="c2-btn-outline" style="padding: 6px 14px; font-size: 11px;">Subscribe on YouTube (185K)</button>
+          </div>
+
+          <div class="c2-video-cards">
+            <div class="c2-vid-card">
+              <div class="c2-vid-thumb" style="background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80');">
+                <span class="c2-vid-duration">24:18</span>
+              </div>
+              <div class="c2-vid-body">
+                <div class="c2-vid-title">Squalls, Night Watches & 25-Knot Winds Mid-Atlantic</div>
+                <div style="font-size: 11px; color: #8b949e;">84,200 views • 3 days ago</div>
+              </div>
+            </div>
+
+            <div class="c2-vid-card">
+              <div class="c2-vid-thumb" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80');">
+                <span class="c2-vid-duration">18:42</span>
+              </div>
+              <div class="c2-vid-body">
+                <div class="c2-vid-title">Full Tour of the Bali 4.4 Catamaran We Are Delivering</div>
+                <div style="font-size: 11px; color: #8b949e;">112,000 views • 1 week ago</div>
+              </div>
+            </div>
+
+            <div class="c2-vid-card">
+              <div class="c2-vid-thumb" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80');">
+                <span class="c2-vid-duration">15:10</span>
+              </div>
+              <div class="c2-vid-body">
+                <div class="c2-vid-title">How To Sail With Us In The Caribbean in 2027</div>
+                <div style="font-size: 11px; color: #8b949e;">45,800 views • 2 weeks ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ###############################################################
+           CONCEPT 03: COASTAL MEDITERRANEAN MINIMALIST (Clean Light, High CRO)
+           ############################################################### -->
+      <section id="concept-3" class="mockup-view c3-theme">
+        <!-- Top Bar with Currency & Phone -->
+        <div class="c3-topbar">
+          <div>Direct Catamaran Bookings • Starlink Fast WiFi Onboard • Skipper & Hostess Included</div>
+          <div>Call / WhatsApp: +1 (514) 555-SAIL • EN / FR</div>
+        </div>
+
+        <!-- Clean Coastal Header -->
+        <header class="c3-header">
+          <div class="c3-logo">
+            SAILING <span>ATYPIC</span>
+          </div>
+          <ul class="c3-menu">
+            <li><a href="#" class="active">Vacation Charters</a></li>
+            <li><a href="#">Catamaran Specs</a></li>
+            <li><a href="#">Boutique Shop</a></li>
+            <li><a href="#">Boat Delivery</a></li>
+            <li><a href="#">About Véro & Patrice</a></li>
+          </ul>
+          <div>
+            <button class="c3-btn-reserve">Check Availability</button>
+          </div>
+        </header>
+
+        <!-- Asymmetrical Editorial Hero with Direct Social Proof -->
+        <div class="c3-hero">
+          <div>
+            <div class="c3-hero-sub">Authentic Caribbean Catamaran Vacations</div>
+            <h1 class="c3-hero-title">Leave the World Behind. Step Aboard Our Sanctuary.</h1>
+            <p class="c3-hero-p">
+              Whether you are an experienced sailor or stepping onto a boat for the first time, join Véro and Patrice for an intimate, all-inclusive sailing holiday in the French West Indies and Grenadines.
+            </p>
+
+            <div style="display: flex; gap: 14px;">
+              <button class="c3-btn-reserve" style="font-size: 14px; padding: 12px 28px;">View 2027 Open Weeks</button>
+              <button style="background: transparent; border: 1.5px solid #0284c7; color: #0284c7; padding: 12px 24px; border-radius: 30px; font-weight: 600; cursor: pointer;">
+                Download Brochure (PDF)
+              </button>
+            </div>
+
+            <div class="c3-trust-row">
+              <div class="c3-trust-stat">
+                <strong>4.98 / 5.0</strong>
+                ★★★★★ 60+ Guests
+              </div>
+              <div class="c3-trust-stat">
+                <strong>17 Countries</strong>
+                Sailed Since 2019
+              </div>
+              <div class="c3-trust-stat">
+                <strong>100% Starlink</strong>
+                Offshore Fast Internet
+              </div>
+            </div>
+          </div>
+
+          <div class="c3-hero-visual">
+            <div class="c3-img-main"></div>
+            <div class="c3-floating-card">
+              <div style="font-size: 28px;">🏝️</div>
+              <div>
+                <div style="font-weight: 700; color: #0f172a; font-size: 13.5px;">Martinique & Grenadines</div>
+                <div style="font-size: 11.5px; color: #64748b;">7-Day and 10-Day Private Charters</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- High-Conversion Charter Booking Engine -->
+        <div class="c3-section">
+          <div class="c3-section-inner">
+            <div class="c3-section-head">
+              <div style="color: #0284c7; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Transparent Pricing</div>
+              <h2 style="font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 800; color: #0f172a;">Choose Your Sailing Experience</h2>
+              <p style="color: #64748b; font-size: 14px; margin-top: 8px;">Zero hidden charges. Fuel, mooring fees, tender, gourmet provisions, and Starlink Wi-Fi included.</p>
+            </div>
+
+            <div class="c3-charter-cards">
+              <!-- Tier 1: Private Queen Cabin -->
+              <div class="c3-charter-card">
+                <div class="c3-charter-img" style="background-image: url('https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80');">
+                  <span class="c3-charter-badge">Ideal for Couples</span>
+                </div>
+                <div class="c3-charter-body">
+                  <div class="c3-charter-title">Private Queen Berth with Ensuite</div>
+                  <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Share the yacht with 1 other couple and the crew. Perfect balance of adventure & intimacy.</p>
+                  <ul class="c3-charter-features">
+                    <li>✓ Queen island bed with private bathroom</li>
+                    <li>✓ Full board (breakfast, lunch, drinks)</li>
+                    <li>✓ Paddleboards, snorkeling & dinghy safaris</li>
+                  </ul>
+                  <div class="c3-charter-price">
+                    <div>
+                      <div class="c3-price-amount">$3,850 CAD</div>
+                      <div style="font-size: 10px; color: #94a3b8;">/ couple (7 Nights)</div>
+                    </div>
+                    <button class="c3-btn-reserve" style="padding: 8px 16px; font-size: 12px;">Reserve Berth</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tier 2: Full Catamaran Privatization -->
+              <div class="c3-charter-card" style="border: 2px solid #0284c7; box-shadow: 0 10px 30px rgba(2, 132, 199, 0.1);">
+                <div class="c3-charter-img" style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80');">
+                  <span class="c3-charter-badge" style="background: #0284c7; color: #fff;">Most Popular</span>
+                </div>
+                <div class="c3-charter-body">
+                  <div class="c3-charter-title">Full Yacht Exclusive Privatization</div>
+                  <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Entire 40ft catamaran dedicated solely to your family or group (up to 4–6 guests).</p>
+                  <ul class="c3-charter-features">
+                    <li>✓ 2–3 double cabins + saloon</li>
+                    <li>✓ Dedicated skipper & guide (Patrice & Véro)</li>
+                    <li>✓ Fully tailored custom Caribbean itinerary</li>
+                  </ul>
+                  <div class="c3-charter-price">
+                    <div>
+                      <div class="c3-price-amount">$8,900 CAD</div>
+                      <div style="font-size: 10px; color: #94a3b8;">/ week (Full Yacht)</div>
+                    </div>
+                    <button class="c3-btn-reserve" style="padding: 8px 16px; font-size: 12px;">Book Exclusive</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tier 3: Ocean Passage Crewing -->
+              <div class="c3-charter-card">
+                <div class="c3-charter-img" style="background-image: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80');">
+                  <span class="c3-charter-badge">Hands-on Miles</span>
+                </div>
+                <div class="c3-charter-body">
+                  <div class="c3-charter-title">Offshore Passage Delivery Crew</div>
+                  <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Log blue-water offshore sea miles across oceans alongside an RYA/master certified skipper.</p>
+                  <ul class="c3-charter-features">
+                    <li>✓ Night watches, weather routing & navigation</li>
+                    <li>✓ 500 – 1,500 qualified offshore miles</li>
+                    <li>✓ Logbook sign-off & safety training</li>
+                  </ul>
+                  <div class="c3-charter-price">
+                    <div>
+                      <div class="c3-price-amount">$2,400 CAD</div>
+                      <div style="font-size: 10px; color: #94a3b8;">/ crew bunk</div>
+                    </div>
+                    <button class="c3-btn-reserve" style="padding: 8px 16px; font-size: 12px;">Apply as Crew</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== DESIGN SPECS DRAWER ==================== -->
+  <aside class="specs-drawer" id="specs-drawer">
+    <div class="specs-drawer-header">
+      <div style="font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 16px; color: #fff;">
+        UX/UI Design Architecture Specs
+      </div>
+      <button class="specs-close-btn" onclick="toggleSpecs()">✕</button>
+    </div>
+
+    <div style="font-size: 12px; color: #94a3b8; line-height: 1.6; margin-bottom: 20px;">
+      Prepared by <strong>Subhan (Lead Digital Strategist)</strong>. Each of these 3 concepts directly resolves the critical issues discovered during our audit of <code>sailingatypic.com</code>:
+    </div>
+
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Concept 01 (Luxury)</th>
+          <th>Concept 02 (Creator)</th>
+          <th>Concept 03 (Coastal)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Aesthetic</strong></td>
+          <td>Dark Marine Charcoal</td>
+          <td>High-Contrast Tech/Radar</td>
+          <td>Warm Coastal Sand / Light</td>
+        </tr>
+        <tr>
+          <td><strong>Hero Layout</strong></td>
+          <td>Cinematic + Glass Widget</td>
+          <td>Split Video + Live Telemetry</td>
+          <td>Editorial Asymmetrical Grid</td>
+        </tr>
+        <tr>
+          <td><strong>Primary CTA</strong></td>
+          <td>Charter Cabin Booking</td>
+          <td>Vlog Watch + Berth Ticket</td>
+          <td>Transparent Pricing Tiers</td>
+        </tr>
+        <tr>
+          <td><strong>Navigation</strong></td>
+          <td>Desktop Sticky Glass Nav</td>
+          <td>High-Impact Bold Bar</td>
+          <td>Clean Minimalist Nav</td>
+        </tr>
+        <tr>
+          <td><strong>Primary Font</strong></td>
+          <td>Montserrat + Jakarta</td>
+          <td>Space Grotesk + Mono</td>
+          <td>Montserrat + Jakarta</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 24px; padding: 14px; background: rgba(2, 132, 199, 0.1); border: 1px solid #0284c7; border-radius: 8px;">
+      <div style="font-weight: 700; color: #38bdf8; font-size: 13px; margin-bottom: 6px;">Subhan's Recommendation for Client:</div>
+      <p style="font-size: 11.5px; color: #cbd5e1; margin: 0; line-height: 1.5;">
+        <strong>Concept 01</strong> is our primary recommendation for high-ticket charter bookings ($3,500 – $9,000 CAD), while adopting the <strong>Split-Telemetry Passage Tracker</strong> from Concept 02 to maximize real-time ocean engagement.
+      </p>
+    </div>
+  </aside>
+
+  <!-- ==================== JAVASCRIPT CONTROLLERS ==================== -->
+  <script>
+    const conceptData = {
+      'concept-1': {
+        subtitle: 'CONCEPT 01 DIRECTION',
+        heading: 'Modern Oceanic Luxury & Charter Booking Engine',
+        pills: [
+          'Target: High-Ticket Charters',
+          'Palette: Deep Ocean #0B131B + Azure #0284C7',
+          'UI: Glassmorphism Floating Booking Bar'
+        ]
+      },
+      'concept-2': {
+        subtitle: 'CONCEPT 02 DIRECTION',
+        heading: 'Dynamic Expedition & Radar Creator Hub',
+        pills: [
+          'Target: YouTube Fans & Delivery Passages',
+          'Palette: High-Tech Dark #0D1117 + Amber #D97706',
+          'UI: Split-Screen Live Video & Radar Telemetry'
+        ]
+      },
+      'concept-3': {
+        subtitle: 'CONCEPT 03 DIRECTION',
+        heading: 'Coastal Mediterranean Minimalist (Clean Light)',
+        pills: [
+          'Target: Direct E-Commerce & Cabin Conversion',
+          'Palette: Coastal Sand #FAF8F5 + Marine Blue',
+          'UI: Transparent Pricing Tiers & Social Proof'
+        ]
+      }
+    };
+
+    function switchConcept(conceptId) {
+      // Update Buttons
+      document.querySelectorAll('.concept-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      // Update Views
+      document.querySelectorAll('.mockup-view').forEach(view => view.classList.remove('active'));
+      document.getElementById(conceptId).classList.add('active');
+
+      // Update Info Header
+      const data = conceptData[conceptId];
+      document.getElementById('concept-subtitle').innerText = data.subtitle;
+      document.getElementById('concept-heading').innerText = data.heading;
+      
+      const pillsContainer = document.getElementById('concept-pills');
+      pillsContainer.innerHTML = '';
+      data.pills.forEach(pillText => {
+        const span = document.createElement('span');
+        span.className = 'tag-pill';
+        span.innerText = pillText;
+        pillsContainer.appendChild(span);
+      });
+    }
+
+    function setDevice(device) {
+      document.querySelectorAll('.device-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      const frame = document.getElementById('mockup-frame');
+      frame.className = 'mockup-container ' + (device === 'desktop' ? '' : device);
+    }
+
+    function toggleSpecs() {
+      const drawer = document.getElementById('specs-drawer');
+      drawer.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

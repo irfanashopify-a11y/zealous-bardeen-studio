@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KikiTextiles — Mockup 5: Candy Cane & Festive Pop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #E11D48;
+      --mint: #CCFBF1;
+      --teal: #0F766E;
+      --berry: #4C0519;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #FFF1F2; color: var(--berry); min-height: 100vh;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', sans-serif; }
+
+    .candy-stripe {
+      height: 10px;
+      background: repeating-linear-gradient(45deg, #E11D48, #E11D48 16px, #FFFFFF 16px, #FFFFFF 32px);
+    }
+    .mockup-bar {
+      position: sticky; top: 0; z-index: 60;
+      background: var(--berry); color: #fff;
+      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .view-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.15); border: none; color: #fff;
+      padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 700;
+    }
+    .tab-btn.active { background: var(--mint); color: var(--berry); }
+
+    header {
+      background: #fff; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #FECDD3;
+    }
+    .logo { font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 700; color: var(--red); }
+    nav { display: flex; gap: 20px; font-size: 14px; font-weight: 600; }
+    nav a { color: var(--berry); text-decoration: none; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 36px 24px; }
+    .page-section { display: none; animation: pop 0.35s ease; }
+    .page-section.active { display: block; }
+    @keyframes pop { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+    .hero {
+      background: linear-gradient(135deg, #E11D48, #9F1239); color: #fff;
+      border-radius: 28px; padding: 56px 44px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: center;
+      box-shadow: 0 20px 40px rgba(225, 29, 72, 0.25);
+    }
+    .hero h1 { font-size: 50px; line-height: 1.05; margin-bottom: 14px; }
+    .hero p { font-size: 16px; opacity: 0.92; margin-bottom: 24px; line-height: 1.6; }
+    .btn-mint {
+      background: var(--mint); color: var(--berry); border: none; padding: 14px 28px;
+      border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 15px;
+      transition: transform 0.2s;
+    }
+    .btn-mint:hover { transform: scale(1.06); }
+
+    .flash-box {
+      background: #fff; color: var(--berry); border-radius: 22px; padding: 28px; text-align: center;
+      border: 4px dashed var(--mint); animation: bounce 3s ease-in-out infinite;
+    }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 24px; }
+    .card {
+      background: #fff; border: 2px solid #FECDD3; border-radius: 20px; padding: 16px;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-6px) rotate(-0.5deg); border-color: var(--red); }
+    .card-img { height: 170px; border-radius: 14px; margin-bottom: 12px; }
+
+    /* PDP */
+    .pdp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .pdp-img {
+      height: 410px; border-radius: 24px; border: 4px solid #fff;
+      background: repeating-linear-gradient(-45deg, #E11D48, #E11D48 22px, #CCFBF1 22px, #CCFBF1 44px);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--berry);
+      box-shadow: 0 15px 35px rgba(225, 29, 72, 0.18);
+    }
+    .upsell {
+      margin-top: 20px; padding: 16px; border-radius: 16px;
+      background: var(--mint); color: var(--teal); font-weight: 700; font-size: 14px;
+    }
+    @media (max-width: 768px) { .hero, .pdp-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="candy-stripe"></div>
+  <div class="mockup-bar">
+    <div style="font-size: 12px; font-weight: 700;">MOCKUP 5 / 5 — CANDY CANE & FESTIVE POP (HOLIDAY FLASH)</div>
+    <div class="view-tabs">
+      <button class="tab-btn active" onclick="switchView('home', this)">Homepage</button>
+      <button class="tab-btn" onclick="switchView('pdp', this)">Product Page (PDP)</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="logo">KikiTextiles 🎁</div>
+    <nav>
+      <a href="#" onclick="switchView('home')">Everything \$9.99</a>
+      <a href="#" onclick="switchView('home')">Mystery Box</a>
+      <a href="#" onclick="switchView('home')">Kidswear & Cosplay</a>
+      <a href="#" onclick="switchView('pdp')">Featured PDP</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <div>
+          <h1>Holiday Flash & Everything \$9.99!</h1>
+          <p>Festive Christmas prints, kidswear spandex, event backdrops, and surprise Mystery Boxes—shipped same day with 5 free swatches!</p>
+          <button class="btn-mint" onclick="switchView('pdp')">Shop Peppermint Spandex →</button>
+        </div>
+        <div class="flash-box">
+          <div style="font-size: 38px;">🎅</div>
+          <h3 style="font-size: 24px; color: var(--red);">Christmas Mystery Box</h3>
+          <p style="font-size: 13px; margin-top: 6px;">10+ Yards of Holiday Fabrics • \$49.99</p>
+        </div>
+      </div>
+
+      <h2 style="font-size: 32px; margin: 40px 0 8px;">Festive Prints & \$9.99 Deals</h2>
+      <div class="grid-4">
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: repeating-linear-gradient(45deg, #E11D48, #E11D48 14px, #CCFBF1 14px, #CCFBF1 28px);"></div>
+          <h3>Peppermint Swirl Spandex</h3>
+          <p style="color: var(--red); font-weight: 700; margin-top: 6px;">\$9.99 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #0F766E, #14B8A6);"></div>
+          <h3>Frost Mint Shiny Lycra</h3>
+          <p style="color: var(--red); font-weight: 700; margin-top: 6px;">\$9.99 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #FB7185, #E11D48);"></div>
+          <h3>Candy Cane Tulle</h3>
+          <p style="color: var(--red); font-weight: 700; margin-top: 6px;">\$7.99 / yd</p>
+        </div>
+        <div class="card" onclick="switchView('pdp')">
+          <div class="card-img" style="background: linear-gradient(135deg, #FDE047, #F59E0B);"></div>
+          <h3>Holiday Mystery Box</h3>
+          <p style="color: var(--red); font-weight: 700; margin-top: 6px;">\$49.99 / box</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pdp" class="page-section">
+      <div class="pdp-grid">
+        <div class="pdp-img">🍬 Peppermint Swirl Printed Spandex</div>
+        <div>
+          <span style="background: var(--red); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;">EVERYTHING \$9.99 DEAL</span>
+          <h1 style="font-size: 38px; margin: 12px 0;">Peppermint Swirl Printed Nylon Spandex</h1>
+          <div style="font-size: 26px; color: var(--red); font-weight: 700; margin-bottom: 14px;">\$9.99 / yd</div>
+          <p style="line-height: 1.6; margin-bottom: 20px;">4-way stretch nylon spandex with vibrant holiday peppermint swirls. Great for Christmas dancewear, kidswear, and festive cosplay!</p>
+          <button class="btn-mint" style="background: var(--red); color: #fff; width: 100%;" onclick="this.textContent='✓ Added to Holiday Cart!'">Add to Cart — \$9.99/yd</button>
+          <div class="upsell">🎁 Add a Christmas Mystery Box (10+ yds) for \$49.99 & get Free US Shipping!</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchView(id, btn) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelectorAll('.tab-btn')[id === 'home' ? 0 : 1].classList.add('active');
+    }
+  </script>
+</body>
+</html>
