@@ -1,0 +1,786 @@
+(() => {
+  "use strict";
+
+  // ── DOM Elements ──────────────────────────────────────────────────────────
+  const videoInput = document.getElementById("videoInput");
+  const dropzone = document.getElementById("dropzone");
+  const clipListEl = document.getElementById("clipList");
+  const emptyHint = document.getElementById("emptyHint");
+  const clearAllBtn = document.getElementById("clearAllBtn");
+  const clipCountText = document.getElementById("clipCountText");
+  const totalDurationText = document.getElementById("totalDurationText");
+
+  const previewPlayer = document.getElementById("previewPlayer");
+  const playerOverlay = document.getElementById("playerOverlay");
+  const nowPlayingBar = document.getElementById("nowPlayingBar");
+  const nowPlayingBadge = document.getElementById("nowPlayingBadge");
+  const nowPlayingName = document.getElementById("nowPlayingName");
+  const loopPreviewToggle = document.getElementById("loopPreviewToggle");
+  const playSequenceBtn = document.getElementById("playSequenceBtn");
+  const unmutePreviewBtn = document.getElementById("unmutePreviewBtn");
+
+  const loopCountSelect = document.getElementById("loopCountSelect");
+  const resolutionSelect = document.getElementById("resolutionSelect");
+  const fitModeSelect = document.getElementById("fitModeSelect");
+  const engineSelect = document.getElementById("engineSelect");
+  const finalDurationValue = document.getElementById("finalDurationValue");
+  const sequenceSummaryValue = document.getElementById("sequenceSummaryValue");
+  const combineBtn = document.getElementById("combineBtn");
+
+  const progressCard = document.getElementById("progressCard");
+  const progressStatus = document.getElementById("progressStatus");
+  const progressPercent = document.getElementById("progressPercent");
+  const progressFill = document.getElementById("progressFill");
+  const progressNote = document.getElementById("progressNote");
+
+  const resultCard = document.getElementById("resultCard");
+  const resultFileName = document.getElementById("resultFileName");
+  const resultMeta = document.getElementById("resultMeta");
+  const manualDownloadLink = document.getElementById("manualDownloadLink");
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  /** @type {Array<{id:string, name:string, type:string, size:number, duration:number, width:number, height:number, thumbDataUrl:string, blob:Blob, url:string, order:number}>} */
+  let clips = [];
+  let currentPlayingIndex = -1;
+  let isSequencePlaying = false;
+  let isCombining = false;
+  let dragSourceIndex = null;
+  let lastResultUrl = null;
+
+  // ── IndexedDB Persistence ─────────────────────────────────────────────────
+  const DB_NAME = "loopmerge_db";
+  const DB_VERSION = 1;
+  const STORE_NAME = "clips";
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveAllClipsToDB() {
+    try {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      store.clear();
+      clips.forEach((clip, idx) => {
+        store.put({
+          id: clip.id,
+          name: clip.name,
+          type: clip.type,
+          size: clip.size,
+          duration: clip.duration,
+          width: clip.width,
+          height: clip.height,
+          thumbDataUrl: clip.thumbDataUrl,
+          blob: clip.blob,
+          order: idx,
+        });
+      });
+      await new Promise((res, rej) => {
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (err) {
+      console.warn("IndexedDB save skipped:", err);
+    }
+  }
+
+  async function loadClipsFromDB() {
+    try {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const store = tx.objectStore(STORE_NAME);
+      const all = await new Promise((res, rej) => {
+        const req = store.getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => rej(req.error);
+      });
+      all.sort((a, b) => a.order - b.order);
+      clips = all.map((item) => ({
+        ...item,
+        url: URL.createObjectURL(item.blob),
+      }));
+      renderAll();
+      if (clips.length > 0) {
+        loadClipIntoPlayer(0, false);
+      }
+    } catch (err) {
+      console.warn("IndexedDB load skipped:", err);
+    }
+  }
+
+  // ── Utilities ─────────────────────────────────────────────────────────────
+  function formatDuration(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const total = Math.round(sec);
+    const mins = Math.floor(total / 60);
+    const rem = total % 60;
+    return `${mins}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return "0 B";
+    const units = ["B", "KB", "MB", "GB"];
+    let i = 0;
+    let val = bytes;
+    while (val >= 1024 && i < units.length - 1) {
+      val /= 1024;
+      i++;
+    }
+    return `${val.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+  }
+
+  function uid() {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function extractVideoMetadata(file) {
+    return new Promise((resolve, reject) => {
+      const tempUrl = URL.createObjectURL(file);
+      const vid = document.createElement("video");
+      vid.preload = "metadata";
+      vid.muted = true;
+      vid.playsInline = true;
+
+      const cleanup = () => {
+        URL.revokeObjectURL(tempUrl);
+        vid.removeAttribute("src");
+        vid.load();
+      };
+
+      vid.onloadeddata = () => {
+        const seekTime = Math.min(0.5, (vid.duration || 1) * 0.25);
+        vid.currentTime = seekTime;
+      };
+
+      vid.onseeked = () => {
+        const w = vid.videoWidth || 1280;
+        const h = vid.videoHeight || 720;
+        const canvas = document.createElement("canvas");
+        canvas.width = 172;
+        canvas.height = 104;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#05070b";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const scale = Math.min(canvas.width / w, canvas.height / h);
+        const dw = w * scale;
+        const dh = h * scale;
+        ctx.drawImage(
+          vid,
+          (canvas.width - dw) / 2,
+          (canvas.height - dh) / 2,
+          dw,
+          dh
+        );
+
+        const thumbDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        const result = {
+          duration: Number.isFinite(vid.duration) ? vid.duration : 0,
+          width: w,
+          height: h,
+          thumbDataUrl,
+        };
+        cleanup();
+        resolve(result);
+      };
+
+      vid.onerror = () => {
+        cleanup();
+        reject(new Error(`Could not read video: ${file.name}`));
+      };
+
+      vid.src = tempUrl;
+    });
+  }
+
+  // ── Upload & Clip Management ──────────────────────────────────────────────
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList).filter((f) =>
+      f.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi)$/i.test(f.name)
+    );
+    if (files.length === 0) return;
+
+    for (const file of files) {
+      try {
+        const meta = await extractVideoMetadata(file);
+        const clip = {
+          id: uid(),
+          name: file.name,
+          type: file.type || "video/mp4",
+          size: file.size,
+          duration: meta.duration,
+          width: meta.width,
+          height: meta.height,
+          thumbDataUrl: meta.thumbDataUrl,
+          blob: file,
+          url: URL.createObjectURL(file),
+          order: clips.length,
+        };
+        clips.push(clip);
+      } catch (err) {
+        console.error(err);
+        alert(`Skipped "${file.name}" — unsupported or corrupted video.`);
+      }
+    }
+
+    await saveAllClipsToDB();
+    renderAll();
+    if (currentPlayingIndex === -1 && clips.length > 0) {
+      loadClipIntoPlayer(0, false);
+    }
+  }
+
+  async function moveClip(index, targetIndex) {
+    if (targetIndex < 0 || targetIndex >= clips.length || index === targetIndex) return;
+    const [moved] = clips.splice(index, 1);
+    clips.splice(targetIndex, 0, moved);
+
+    if (currentPlayingIndex === index) {
+      currentPlayingIndex = targetIndex;
+    } else if (index < currentPlayingIndex && targetIndex >= currentPlayingIndex) {
+      currentPlayingIndex--;
+    } else if (index > currentPlayingIndex && targetIndex <= currentPlayingIndex) {
+      currentPlayingIndex++;
+    }
+
+    await saveAllClipsToDB();
+    renderAll();
+  }
+
+  async function removeClip(index) {
+    const [removed] = clips.splice(index, 1);
+    if (removed?.url) URL.revokeObjectURL(removed.url);
+
+    if (clips.length === 0) {
+      stopPlayer();
+    } else if (currentPlayingIndex === index) {
+      loadClipIntoPlayer(Math.min(index, clips.length - 1), false);
+    } else if (currentPlayingIndex > index) {
+      currentPlayingIndex--;
+    }
+
+    await saveAllClipsToDB();
+    renderAll();
+  }
+
+  async function clearAllClips() {
+    if (isCombining) return;
+    clips.forEach((c) => c.url && URL.revokeObjectURL(c.url));
+    clips = [];
+    stopPlayer();
+    await saveAllClipsToDB();
+    renderAll();
+  }
+
+  // ── Rendering UI ──────────────────────────────────────────────────────────
+  function renderAll() {
+    const totalSec = clips.reduce((sum, c) => sum + (c.duration || 0), 0);
+    const loops = parseInt(loopCountSelect.value, 10) || 1;
+    const hasClips = clips.length > 0;
+
+    clipCountText.textContent = `${clips.length} ${clips.length === 1 ? "clip" : "clips"}`;
+    totalDurationText.textContent = formatDuration(totalSec);
+    finalDurationValue.textContent = formatDuration(totalSec * loops);
+    sequenceSummaryValue.textContent = `${clips.length} ${clips.length === 1 ? "clip" : "clips"} × ${loops}`;
+
+    clearAllBtn.disabled = !hasClips || isCombining;
+    playSequenceBtn.disabled = !hasClips;
+    unmutePreviewBtn.disabled = !hasClips;
+    combineBtn.disabled = !hasClips || isCombining;
+    emptyHint.hidden = hasClips;
+
+    clipListEl.innerHTML = "";
+    clips.forEach((clip, idx) => {
+      const li = document.createElement("li");
+      li.className = "clip-card";
+      if (idx === currentPlayingIndex) li.classList.add("active-playing");
+      li.draggable = !isCombining;
+      li.dataset.index = String(idx);
+
+      li.innerHTML = `
+        <div class="drag-handle" title="Drag to reorder">⋮⋮</div>
+        <div class="order-badge">#${idx + 1}</div>
+        <img class="clip-thumb" src="${clip.thumbDataUrl}" alt="Thumbnail for ${clip.name}" />
+        <div class="clip-info">
+          <div class="clip-name" title="${clip.name}">${clip.name}</div>
+          <div class="clip-meta">
+            <span>${formatDuration(clip.duration)}</span>
+            <span>${clip.width}×${clip.height}</span>
+            <span>${formatBytes(clip.size)}</span>
+          </div>
+        </div>
+        <div class="clip-actions">
+          <button class="icon-btn" data-action="play" title="Preview this clip" aria-label="Preview clip ${idx + 1}">▶</button>
+          <button class="icon-btn" data-action="up" title="Move Up (earlier)" aria-label="Move clip up" ${idx === 0 || isCombining ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" data-action="down" title="Move Down (later)" aria-label="Move clip down" ${idx === clips.length - 1 || isCombining ? "disabled" : ""}>↓</button>
+          <button class="icon-btn danger" data-action="delete" title="Remove clip" aria-label="Remove clip" ${isCombining ? "disabled" : ""}>✕</button>
+        </div>
+      `;
+
+      // Button events
+      li.querySelector('[data-action="play"]').addEventListener("click", () => {
+        isSequencePlaying = true;
+        loadClipIntoPlayer(idx, true);
+      });
+      li.querySelector('[data-action="up"]').addEventListener("click", () => moveClip(idx, idx - 1));
+      li.querySelector('[data-action="down"]').addEventListener("click", () => moveClip(idx, idx + 1));
+      li.querySelector('[data-action="delete"]').addEventListener("click", () => removeClip(idx));
+
+      // Drag and drop events
+      li.addEventListener("dragstart", (e) => {
+        dragSourceIndex = idx;
+        li.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+      });
+      li.addEventListener("dragend", () => {
+        li.classList.remove("dragging");
+        document.querySelectorAll(".clip-card.drag-target").forEach((el) => el.classList.remove("drag-target"));
+        dragSourceIndex = null;
+      });
+      li.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (dragSourceIndex !== null && dragSourceIndex !== idx) {
+          li.classList.add("drag-target");
+        }
+      });
+      li.addEventListener("dragleave", () => {
+        li.classList.remove("drag-target");
+      });
+      li.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        li.classList.remove("drag-target");
+        if (dragSourceIndex !== null && dragSourceIndex !== idx) {
+          await moveClip(dragSourceIndex, idx);
+        }
+      });
+
+      clipListEl.appendChild(li);
+    });
+  }
+
+  // ── Preview Player ────────────────────────────────────────────────────────
+  function stopPlayer() {
+    isSequencePlaying = false;
+    currentPlayingIndex = -1;
+    previewPlayer.pause();
+    previewPlayer.removeAttribute("src");
+    previewPlayer.load();
+    playerOverlay.hidden = false;
+    nowPlayingBar.hidden = true;
+  }
+
+  function loadClipIntoPlayer(index, autoplay) {
+    if (index < 0 || index >= clips.length) return;
+    currentPlayingIndex = index;
+    const clip = clips[index];
+    previewPlayer.src = clip.url;
+    playerOverlay.hidden = true;
+    nowPlayingBar.hidden = false;
+    nowPlayingBadge.textContent = `Clip #${index + 1} of ${clips.length}`;
+    nowPlayingName.textContent = clip.name;
+    renderAll();
+
+    if (autoplay) {
+      previewPlayer.play().catch(() => {});
+    }
+  }
+
+  previewPlayer.addEventListener("ended", () => {
+    if (!isSequencePlaying || clips.length === 0) return;
+    const next = currentPlayingIndex + 1;
+    if (next < clips.length) {
+      loadClipIntoPlayer(next, true);
+    } else if (loopPreviewToggle.checked) {
+      loadClipIntoPlayer(0, true);
+    } else {
+      isSequencePlaying = false;
+    }
+  });
+
+  playSequenceBtn.addEventListener("click", () => {
+    if (clips.length === 0) return;
+    isSequencePlaying = true;
+    loadClipIntoPlayer(0, true);
+  });
+
+  unmutePreviewBtn.addEventListener("click", () => {
+    previewPlayer.muted = !previewPlayer.muted;
+    unmutePreviewBtn.textContent = previewPlayer.muted ? "Sound: Off" : "Sound: On";
+  });
+
+  // ── Progress Helpers ──────────────────────────────────────────────────────
+  function setProgress(pct, status, note = "") {
+    progressCard.hidden = false;
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    progressPercent.textContent = `${clamped}%`;
+    progressFill.style.width = `${clamped}%`;
+    progressStatus.textContent = status;
+    progressNote.textContent = note;
+  }
+
+  function showResult(blob, filename) {
+    if (lastResultUrl) URL.revokeObjectURL(lastResultUrl);
+    lastResultUrl = URL.createObjectURL(blob);
+
+    resultCard.hidden = false;
+    resultFileName.textContent = filename;
+    resultMeta.textContent = `${formatBytes(blob.size)} · Ready to share or save`;
+    manualDownloadLink.href = lastResultUrl;
+    manualDownloadLink.download = filename;
+
+    // Trigger immediate download
+    const a = document.createElement("a");
+    a.href = lastResultUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    // Also load combined video into preview player
+    isSequencePlaying = false;
+    currentPlayingIndex = -1;
+    previewPlayer.src = lastResultUrl;
+    previewPlayer.loop = loopPreviewToggle.checked;
+    playerOverlay.hidden = true;
+    nowPlayingBar.hidden = false;
+    nowPlayingBadge.textContent = "Combined";
+    nowPlayingName.textContent = filename;
+    renderAll();
+  }
+
+  // ── Target Resolution Helper ──────────────────────────────────────────────
+  function getTargetDimensions() {
+    const val = resolutionSelect.value;
+    if (val === "auto" && clips.length > 0) {
+      // Ensure even dimensions for H.264 compatibility
+      const w = clips[0].width % 2 === 0 ? clips[0].width : clips[0].width - 1;
+      const h = clips[0].height % 2 === 0 ? clips[0].height : clips[0].height - 1;
+      return { width: Math.max(320, w), height: Math.max(320, h) };
+    }
+    const [w, h] = val.split("x").map(Number);
+    return { width: w || 1080, height: h || 1920 };
+  }
+
+  // ── Engine 1: FFmpeg.wasm (Single-Threaded, GitHub Pages Compatible) ──────
+  let ffmpegInstance = null;
+
+  async function loadFFmpeg() {
+    if (ffmpegInstance) return ffmpegInstance;
+    setProgress(5, "Loading FFmpeg MP4 engine...", "First-time load downloads ~25 MB from CDN");
+
+    const { FFmpeg } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js");
+    const ffmpeg = new FFmpeg();
+
+    ffmpeg.on("progress", ({ progress }) => {
+      if (typeof progress === "number" && progress >= 0 && progress <= 1) {
+        setProgress(20 + progress * 75, "Combining videos into MP4...", "Encoding sequence & audio");
+      }
+    });
+
+    await ffmpeg.load({
+      coreURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
+      wasmURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
+    });
+
+    ffmpegInstance = ffmpeg;
+    return ffmpegInstance;
+  }
+
+  async function combineWithFFmpeg() {
+    const ffmpeg = await loadFFmpeg();
+    const { width, height } = getTargetDimensions();
+    const fitMode = fitModeSelect.value;
+    const loopCount = parseInt(loopCountSelect.value, 10) || 1;
+
+    setProgress(12, "Preparing clips for FFmpeg...", `Target: ${width}×${height}`);
+
+    const inputNames = [];
+    for (let i = 0; i < clips.length; i++) {
+      const ext = (clips[i].name.split(".").pop() || "mp4").toLowerCase();
+      const fname = `input_${i}.${ext}`;
+      const buf = new Uint8Array(await clips[i].blob.arrayBuffer());
+      await ffmpeg.writeFile(fname, buf);
+      inputNames.push(fname);
+    }
+
+    // Normalize each clip to identical resolution, fps, and pixel format
+    const normalizedNames = [];
+    for (let i = 0; i < inputNames.length; i++) {
+      const outName = `norm_${i}.mp4`;
+      const scaleFilter =
+        fitMode === "cover"
+          ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=30,format=yuv420p`
+          : `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p`;
+
+      // Try preserving audio; if clip has no audio stream, generate silent audio
+      try {
+        await ffmpeg.exec([
+          "-i", inputNames[i],
+          "-vf", scaleFilter,
+          "-c:v", "libx264",
+          "-preset", "ultrafast",
+          "-crf", "23",
+          "-c:a", "aac",
+          "-ar", "44100",
+          "-ac", "2",
+          "-shortest",
+          outName,
+        ]);
+      } catch {
+        await ffmpeg.exec([
+          "-i", inputNames[i],
+          "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+          "-vf", scaleFilter,
+          "-c:v", "libx264",
+          "-preset", "ultrafast",
+          "-crf", "23",
+          "-c:a", "aac",
+          "-shortest",
+          outName,
+        ]);
+      }
+      normalizedNames.push(outName);
+      setProgress(15 + ((i + 1) / inputNames.length) * 55, `Normalized clip #${i + 1} of ${inputNames.length}...`);
+    }
+
+    // Build concat list repeated loopCount times
+    const concatLines = [];
+    for (let l = 0; l < loopCount; l++) {
+      for (const name of normalizedNames) {
+        concatLines.push(`file '${name}'`);
+      }
+    }
+    await ffmpeg.writeFile("concat.txt", new TextEncoder().encode(concatLines.join("\n")));
+
+    setProgress(80, "Merging all clips into 1 video...", `Loop ×${loopCount}`);
+    await ffmpeg.exec([
+      "-f", "concat",
+      "-safe", "0",
+      "-i", "concat.txt",
+      "-c", "copy",
+      "-movflags", "+faststart",
+      "output.mp4",
+    ]);
+
+    const data = await ffmpeg.readFile("output.mp4");
+    // Cleanup virtual FS
+    for (const f of [...inputNames, ...normalizedNames, "concat.txt", "output.mp4"]) {
+      try { await ffmpeg.deleteFile(f); } catch {}
+    }
+
+    setProgress(100, "Done! Downloading your combined video.");
+    return {
+      blob: new Blob([data.buffer], { type: "video/mp4" }),
+      filename: `loopmerge-${clips.length}clips-${loopCount}x.mp4`,
+    };
+  }
+
+  // ── Engine 2: Native Browser Canvas + WebAudio + MediaRecorder ────────────
+  async function combineWithCanvasRecorder() {
+    const { width, height } = getTargetDimensions();
+    const fitMode = fitModeSelect.value;
+    const loopCount = parseInt(loopCountSelect.value, 10) || 1;
+    const totalDuration = clips.reduce((s, c) => s + (c.duration || 0), 0) * loopCount;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+
+    const hiddenVideo = document.createElement("video");
+    hiddenVideo.playsInline = true;
+    hiddenVideo.crossOrigin = "anonymous";
+
+    const canvasStream = canvas.captureStream(30);
+    let combinedStream = canvasStream;
+    let audioCtx = null;
+
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaElementSource(hiddenVideo);
+      const dest = audioCtx.createMediaStreamDestination();
+      source.connect(dest);
+      const audioTracks = dest.stream.getAudioTracks();
+      if (audioTracks.length > 0) {
+        combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+      }
+    } catch (err) {
+      console.warn("Audio mixing unavailable, recording video track only:", err);
+    }
+
+    const mimeCandidates = [
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+    ];
+    const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+    const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+
+    const chunks = [];
+    const recorder = new MediaRecorder(combinedStream, {
+      mimeType,
+      videoBitsPerSecond: 5_000_000,
+    });
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const stopPromise = new Promise((resolve) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+    });
+
+    recorder.start(250);
+    let elapsedBeforeClip = 0;
+
+    for (let l = 0; l < loopCount; l++) {
+      for (let i = 0; i < clips.length; i++) {
+        const clip = clips[i];
+        setProgress(
+          (elapsedBeforeClip / Math.max(0.1, totalDuration)) * 100,
+          `Recording Loop ${l + 1}/${loopCount} — Clip #${i + 1}/${clips.length}`,
+          "Browser native mode records in real-time; keep this tab open."
+        );
+
+        await new Promise((resolve, reject) => {
+          let rafId = 0;
+          const drawFrame = () => {
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, width, height);
+
+            const vw = hiddenVideo.videoWidth || width;
+            const vh = hiddenVideo.videoHeight || height;
+            const scale =
+              fitMode === "cover"
+                ? Math.max(width / vw, height / vh)
+                : Math.min(width / vw, height / vh);
+            const dw = vw * scale;
+            const dh = vh * scale;
+            ctx.drawImage(hiddenVideo, (width - dw) / 2, (height - dh) / 2, dw, dh);
+
+            const currentTotal = elapsedBeforeClip + (hiddenVideo.currentTime || 0);
+            const pct = (currentTotal / Math.max(0.1, totalDuration)) * 100;
+            progressPercent.textContent = `${Math.min(99, Math.round(pct))}%`;
+            progressFill.style.width = `${Math.min(99, pct)}%`;
+
+            if (!hiddenVideo.paused && !hiddenVideo.ended) {
+              rafId = requestAnimationFrame(drawFrame);
+            }
+          };
+
+          hiddenVideo.onended = () => {
+            cancelAnimationFrame(rafId);
+            resolve();
+          };
+          hiddenVideo.onerror = () => {
+            cancelAnimationFrame(rafId);
+            reject(new Error(`Playback failed on ${clip.name}`));
+          };
+
+          hiddenVideo.src = clip.url;
+          hiddenVideo.play().then(() => {
+            if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+            drawFrame();
+          }).catch(reject);
+        });
+
+        elapsedBeforeClip += clip.duration || 0;
+      }
+    }
+
+    recorder.stop();
+    const blob = await stopPromise;
+    if (audioCtx) {
+      try { await audioCtx.close(); } catch {}
+    }
+
+    setProgress(100, "Done! Downloading your combined video.");
+    return {
+      blob,
+      filename: `loopmerge-${clips.length}clips-${loopCount}x.${ext}`,
+    };
+  }
+
+  // ── Combine Orchestrator ──────────────────────────────────────────────────
+  async function startCombine() {
+    if (clips.length === 0 || isCombining) return;
+    isCombining = true;
+    resultCard.hidden = true;
+    previewPlayer.pause();
+    renderAll();
+
+    const engine = engineSelect.value;
+    try {
+      let result;
+      if (engine === "canvas") {
+        result = await combineWithCanvasRecorder();
+      } else if (engine === "ffmpeg") {
+        result = await combineWithFFmpeg();
+      } else {
+        // Auto: try FFmpeg MP4 first, fall back to native browser recorder if offline/blocked
+        try {
+          result = await combineWithFFmpeg();
+        } catch (ffmpegErr) {
+          console.warn("FFmpeg failed, falling back to browser recorder:", ffmpegErr);
+          setProgress(5, "Switching to Browser Native Engine...", "FFmpeg CDN unavailable; recording locally");
+          result = await combineWithCanvasRecorder();
+        }
+      }
+      showResult(result.blob, result.filename);
+    } catch (err) {
+      console.error(err);
+      setProgress(0, "Combine failed", err.message || "Please try Browser Native mode.");
+    } finally {
+      isCombining = false;
+      renderAll();
+    }
+  }
+
+  // ── Event Listeners ───────────────────────────────────────────────────────
+  videoInput.addEventListener("change", (e) => {
+    if (e.target.files?.length) {
+      handleFiles(e.target.files);
+      videoInput.value = "";
+    }
+  });
+
+  dropzone.addEventListener("click", () => videoInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      videoInput.click();
+    }
+  });
+
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("drag-over");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("drag-over");
+    if (e.dataTransfer?.files?.length) {
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+
+  clearAllBtn.addEventListener("click", clearAllClips);
+  loopCountSelect.addEventListener("change", renderAll);
+  combineBtn.addEventListener("click", startCombine);
+
+  // Initialize from IndexedDB
+  loadClipsFromDB();
+})();
