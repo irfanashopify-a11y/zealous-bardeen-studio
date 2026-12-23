@@ -38,14 +38,47 @@
   const resultMeta = document.getElementById("resultMeta");
   const manualDownloadLink = document.getElementById("manualDownloadLink");
 
+  // Trim / Cut Modal Elements
+  const trimModal = document.getElementById("trimModal");
+  const trimClipTitle = document.getElementById("trimClipTitle");
+  const trimCloseBtn = document.getElementById("trimCloseBtn");
+  const trimVideo = document.getElementById("trimVideo");
+  const trimPlayBtn = document.getElementById("trimPlayBtn");
+  const trimBack1Btn = document.getElementById("trimBack1Btn");
+  const trimBack01Btn = document.getElementById("trimBack01Btn");
+  const trimSeekSlider = document.getElementById("trimSeekSlider");
+  const trimFwd01Btn = document.getElementById("trimFwd01Btn");
+  const trimFwd1Btn = document.getElementById("trimFwd1Btn");
+  const trimTimeReadout = document.getElementById("trimTimeReadout");
+  const trimKeptDurationText = document.getElementById("trimKeptDurationText");
+  const trimTimelineBar = document.getElementById("trimTimelineBar");
+  const trimStartInput = document.getElementById("trimStartInput");
+  const setStartHereBtn = document.getElementById("setStartHereBtn");
+  const trimEndInput = document.getElementById("trimEndInput");
+  const setEndHereBtn = document.getElementById("setEndHereBtn");
+  const applyKeepRangeBtn = document.getElementById("applyKeepRangeBtn");
+  const applyCutMiddleBtn = document.getElementById("applyCutMiddleBtn");
+  const previewCutResultBtn = document.getElementById("previewCutResultBtn");
+  const trimSegmentsSummary = document.getElementById("trimSegmentsSummary");
+  const trimResetBtn = document.getElementById("trimResetBtn");
+  const trimCancelBtn = document.getElementById("trimCancelBtn");
+  const trimSaveBtn = document.getElementById("trimSaveBtn");
+
   // ── State ─────────────────────────────────────────────────────────────────
-  /** @type {Array<{id:string, name:string, type:string, size:number, duration:number, width:number, height:number, thumbDataUrl:string, blob:Blob, url:string, order:number}>} */
+  /** @type {Array<{id:string, name:string, type:string, size:number, duration:number, width:number, height:number, thumbDataUrl:string, blob:Blob, url:string, order:number, segments:Array<{start:number, end:number}>}>} */
   let clips = [];
   let currentPlayingIndex = -1;
+  let currentSegmentIndex = 0;
   let isSequencePlaying = false;
   let isCombining = false;
   let dragSourceIndex = null;
   let lastResultUrl = null;
+
+  // Trim Modal State
+  let trimClipIndex = -1;
+  let draftSegments = [];
+  let isPreviewingCutResult = false;
+  let previewCutSegIdx = 0;
 
   // ── IndexedDB Persistence ─────────────────────────────────────────────────
   const DB_NAME = "loopmerge_db";
@@ -83,6 +116,7 @@
           height: clip.height,
           thumbDataUrl: clip.thumbDataUrl,
           blob: clip.blob,
+          segments: getClipSegments(clip),
           order: idx,
         });
       });
@@ -108,6 +142,7 @@
       all.sort((a, b) => a.order - b.order);
       clips = all.map((item) => ({
         ...item,
+        segments: normalizeSegments(item.segments, item.duration),
         url: URL.createObjectURL(item.blob),
       }));
       renderAll();
@@ -126,6 +161,45 @@
     const mins = Math.floor(total / 60);
     const rem = total % 60;
     return `${mins}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function formatPreciseTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00.0";
+    const mins = Math.floor(sec / 60);
+    const rem = (sec % 60).toFixed(1).padStart(4, "0");
+    return `${mins}:${rem}`;
+  }
+
+  function normalizeSegments(segments, duration) {
+    const dur = Math.max(0.1, Number(duration) || 0.1);
+    if (!Array.isArray(segments) || segments.length === 0) {
+      return [{ start: 0, end: dur }];
+    }
+    const clean = segments
+      .map((s) => ({
+        start: Math.max(0, Math.min(dur, Number(s.start) || 0)),
+        end: Math.max(0, Math.min(dur, Number(s.end) || dur)),
+      }))
+      .filter((s) => s.end - s.start >= 0.1)
+      .sort((a, b) => a.start - b.start);
+    return clean.length > 0 ? clean : [{ start: 0, end: dur }];
+  }
+
+  function getClipSegments(clip) {
+    return normalizeSegments(clip.segments, clip.duration);
+  }
+
+  function getSegmentsDuration(segments) {
+    return segments.reduce((sum, s) => sum + Math.max(0, s.end - s.start), 0);
+  }
+
+  function getClipKeptDuration(clip) {
+    return getSegmentsDuration(getClipSegments(clip));
+  }
+
+  function isClipTrimmed(clip) {
+    const segs = getClipSegments(clip);
+    return segs.length > 1 || segs[0].start > 0.05 || segs[0].end < clip.duration - 0.05;
   }
 
   function formatBytes(bytes) {
@@ -225,6 +299,7 @@
           thumbDataUrl: meta.thumbDataUrl,
           blob: file,
           url: URL.createObjectURL(file),
+          segments: [{ start: 0, end: meta.duration }],
           order: clips.length,
         };
         clips.push(clip);
@@ -285,7 +360,7 @@
 
   // ── Rendering UI ──────────────────────────────────────────────────────────
   function renderAll() {
-    const totalSec = clips.reduce((sum, c) => sum + (c.duration || 0), 0);
+    const totalSec = clips.reduce((sum, c) => sum + getClipKeptDuration(c), 0);
     const loops = parseInt(loopCountSelect.value, 10) || 1;
     const hasClips = clips.length > 0;
 
@@ -308,6 +383,12 @@
       li.draggable = !isCombining;
       li.dataset.index = String(idx);
 
+      const keptSec = getClipKeptDuration(clip);
+      const trimmed = isClipTrimmed(clip);
+      const durationLabel = trimmed
+        ? `${formatDuration(keptSec)} <span class="cut-badge" title="Original: ${formatDuration(clip.duration)}">✂ Cut</span>`
+        : `${formatDuration(clip.duration)}`;
+
       li.innerHTML = `
         <div class="drag-handle" title="Drag to reorder">⋮⋮</div>
         <div class="order-badge">#${idx + 1}</div>
@@ -315,12 +396,13 @@
         <div class="clip-info">
           <div class="clip-name" title="${clip.name}">${clip.name}</div>
           <div class="clip-meta">
-            <span>${formatDuration(clip.duration)}</span>
+            <span>${durationLabel}</span>
             <span>${clip.width}×${clip.height}</span>
             <span>${formatBytes(clip.size)}</span>
           </div>
         </div>
         <div class="clip-actions">
+          <button class="icon-btn cut-btn" data-action="cut" title="Cut / Trim or remove middle part" aria-label="Cut clip ${idx + 1}" ${isCombining ? "disabled" : ""}>✂ Cut</button>
           <button class="icon-btn" data-action="play" title="Preview this clip" aria-label="Preview clip ${idx + 1}">▶</button>
           <button class="icon-btn" data-action="up" title="Move Up (earlier)" aria-label="Move clip up" ${idx === 0 || isCombining ? "disabled" : ""}>↑</button>
           <button class="icon-btn" data-action="down" title="Move Down (later)" aria-label="Move clip down" ${idx === clips.length - 1 || isCombining ? "disabled" : ""}>↓</button>
@@ -329,6 +411,7 @@
       `;
 
       // Button events
+      li.querySelector('[data-action="cut"]').addEventListener("click", () => openTrimModal(idx));
       li.querySelector('[data-action="play"]').addEventListener("click", () => {
         isSequencePlaying = true;
         loadClipIntoPlayer(idx, true);
@@ -380,32 +463,67 @@
     nowPlayingBar.hidden = true;
   }
 
-  function loadClipIntoPlayer(index, autoplay) {
+  function loadClipIntoPlayer(index, autoplay, segIndex = 0) {
     if (index < 0 || index >= clips.length) return;
     currentPlayingIndex = index;
     const clip = clips[index];
-    previewPlayer.src = clip.url;
+    const segs = getClipSegments(clip);
+    currentSegmentIndex = Math.max(0, Math.min(segs.length - 1, segIndex));
+    const seg = segs[currentSegmentIndex];
+
+    const startPlaybackAtSeg = () => {
+      previewPlayer.currentTime = seg.start;
+      if (autoplay) {
+        previewPlayer.play().catch(() => {});
+      }
+    };
+
+    if (previewPlayer.src !== clip.url) {
+      previewPlayer.src = clip.url;
+      previewPlayer.onloadedmetadata = () => {
+        previewPlayer.onloadedmetadata = null;
+        startPlaybackAtSeg();
+      };
+    } else {
+      startPlaybackAtSeg();
+    }
+
     playerOverlay.hidden = true;
     nowPlayingBar.hidden = false;
     nowPlayingBadge.textContent = `Clip #${index + 1} of ${clips.length}`;
     nowPlayingName.textContent = clip.name;
     renderAll();
+  }
 
-    if (autoplay) {
-      previewPlayer.play().catch(() => {});
+  function advanceSequencePlayback() {
+    if (!isSequencePlaying || clips.length === 0 || currentPlayingIndex < 0) return;
+    const segs = getClipSegments(clips[currentPlayingIndex]);
+    if (currentSegmentIndex + 1 < segs.length) {
+      loadClipIntoPlayer(currentPlayingIndex, true, currentSegmentIndex + 1);
+      return;
+    }
+    const nextClip = currentPlayingIndex + 1;
+    if (nextClip < clips.length) {
+      loadClipIntoPlayer(nextClip, true, 0);
+    } else if (loopPreviewToggle.checked) {
+      loadClipIntoPlayer(0, true, 0);
+    } else {
+      isSequencePlaying = false;
+      previewPlayer.pause();
     }
   }
 
-  previewPlayer.addEventListener("ended", () => {
-    if (!isSequencePlaying || clips.length === 0) return;
-    const next = currentPlayingIndex + 1;
-    if (next < clips.length) {
-      loadClipIntoPlayer(next, true);
-    } else if (loopPreviewToggle.checked) {
-      loadClipIntoPlayer(0, true);
-    } else {
-      isSequencePlaying = false;
+  previewPlayer.addEventListener("timeupdate", () => {
+    if (!isSequencePlaying || currentPlayingIndex < 0 || !clips[currentPlayingIndex]) return;
+    const segs = getClipSegments(clips[currentPlayingIndex]);
+    const seg = segs[currentSegmentIndex];
+    if (seg && previewPlayer.currentTime >= seg.end - 0.05) {
+      advanceSequencePlayback();
     }
+  });
+
+  previewPlayer.addEventListener("ended", () => {
+    advanceSequencePlayback();
   });
 
   playSequenceBtn.addEventListener("click", () => {
@@ -514,44 +632,58 @@
       inputNames.push(fname);
     }
 
-    // Normalize each clip to identical resolution, fps, and pixel format
+    // Normalize each clip segment to identical resolution, fps, and pixel format
     const normalizedNames = [];
+    const totalSegCount = clips.reduce((sum, c) => sum + getClipSegments(c).length, 0);
+    let processedSegs = 0;
+
     for (let i = 0; i < inputNames.length; i++) {
-      const outName = `norm_${i}.mp4`;
+      const segs = getClipSegments(clips[i]);
       const scaleFilter =
         fitMode === "cover"
           ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=30,format=yuv420p`
           : `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p`;
 
-      // Try preserving audio; if clip has no audio stream, generate silent audio
-      try {
-        await ffmpeg.exec([
-          "-i", inputNames[i],
-          "-vf", scaleFilter,
-          "-c:v", "libx264",
-          "-preset", "ultrafast",
-          "-crf", "23",
-          "-c:a", "aac",
-          "-ar", "44100",
-          "-ac", "2",
-          "-shortest",
-          outName,
-        ]);
-      } catch {
-        await ffmpeg.exec([
-          "-i", inputNames[i],
-          "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-          "-vf", scaleFilter,
-          "-c:v", "libx264",
-          "-preset", "ultrafast",
-          "-crf", "23",
-          "-c:a", "aac",
-          "-shortest",
-          outName,
-        ]);
+      for (let s = 0; s < segs.length; s++) {
+        const seg = segs[s];
+        const segDur = Math.max(0.1, seg.end - seg.start);
+        const outName = `norm_${i}_${s}.mp4`;
+
+        // Try preserving audio; if clip has no audio stream, generate silent audio
+        try {
+          await ffmpeg.exec([
+            "-ss", seg.start.toFixed(3),
+            "-t", segDur.toFixed(3),
+            "-i", inputNames[i],
+            "-vf", scaleFilter,
+            "-c:v", "libx264",
+            "-preset", "ultrafast",
+            "-crf", "23",
+            "-c:a", "aac",
+            "-ar", "44100",
+            "-ac", "2",
+            "-shortest",
+            outName,
+          ]);
+        } catch {
+          await ffmpeg.exec([
+            "-ss", seg.start.toFixed(3),
+            "-t", segDur.toFixed(3),
+            "-i", inputNames[i],
+            "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+            "-vf", scaleFilter,
+            "-c:v", "libx264",
+            "-preset", "ultrafast",
+            "-crf", "23",
+            "-c:a", "aac",
+            "-shortest",
+            outName,
+          ]);
+        }
+        normalizedNames.push(outName);
+        processedSegs++;
+        setProgress(15 + (processedSegs / Math.max(1, totalSegCount)) * 55, `Processed part ${processedSegs} of ${totalSegCount}...`);
       }
-      normalizedNames.push(outName);
-      setProgress(15 + ((i + 1) / inputNames.length) * 55, `Normalized clip #${i + 1} of ${inputNames.length}...`);
     }
 
     // Build concat list repeated loopCount times
@@ -591,7 +723,7 @@
     const { width, height } = getTargetDimensions();
     const fitMode = fitModeSelect.value;
     const loopCount = parseInt(loopCountSelect.value, 10) || 1;
-    const totalDuration = clips.reduce((s, c) => s + (c.duration || 0), 0) * loopCount;
+    const totalDuration = clips.reduce((s, c) => s + getClipKeptDuration(c), 0) * loopCount;
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -648,55 +780,91 @@
     for (let l = 0; l < loopCount; l++) {
       for (let i = 0; i < clips.length; i++) {
         const clip = clips[i];
-        setProgress(
-          (elapsedBeforeClip / Math.max(0.1, totalDuration)) * 100,
-          `Recording Loop ${l + 1}/${loopCount} — Clip #${i + 1}/${clips.length}`,
-          "Browser native mode records in real-time; keep this tab open."
-        );
+        const segs = getClipSegments(clip);
 
-        await new Promise((resolve, reject) => {
-          let rafId = 0;
-          const drawFrame = () => {
-            ctx.fillStyle = "#000000";
-            ctx.fillRect(0, 0, width, height);
+        for (let s = 0; s < segs.length; s++) {
+          const seg = segs[s];
+          const segDur = Math.max(0.1, seg.end - seg.start);
+          setProgress(
+            (elapsedBeforeClip / Math.max(0.1, totalDuration)) * 100,
+            `Recording Loop ${l + 1}/${loopCount} — Clip #${i + 1}/${clips.length}` +
+              (segs.length > 1 ? ` (Part ${s + 1}/${segs.length})` : ""),
+            "Browser native mode records in real-time; keep this tab open."
+          );
 
-            const vw = hiddenVideo.videoWidth || width;
-            const vh = hiddenVideo.videoHeight || height;
-            const scale =
-              fitMode === "cover"
-                ? Math.max(width / vw, height / vh)
-                : Math.min(width / vw, height / vh);
-            const dw = vw * scale;
-            const dh = vh * scale;
-            ctx.drawImage(hiddenVideo, (width - dw) / 2, (height - dh) / 2, dw, dh);
+          await new Promise((resolve, reject) => {
+            let rafId = 0;
+            let finished = false;
 
-            const currentTotal = elapsedBeforeClip + (hiddenVideo.currentTime || 0);
-            const pct = (currentTotal / Math.max(0.1, totalDuration)) * 100;
-            progressPercent.textContent = `${Math.min(99, Math.round(pct))}%`;
-            progressFill.style.width = `${Math.min(99, pct)}%`;
+            const finishSegment = () => {
+              if (finished) return;
+              finished = true;
+              cancelAnimationFrame(rafId);
+              hiddenVideo.pause();
+              resolve();
+            };
 
-            if (!hiddenVideo.paused && !hiddenVideo.ended) {
-              rafId = requestAnimationFrame(drawFrame);
+            const drawFrame = () => {
+              if (finished) return;
+              ctx.fillStyle = "#000000";
+              ctx.fillRect(0, 0, width, height);
+
+              const vw = hiddenVideo.videoWidth || width;
+              const vh = hiddenVideo.videoHeight || height;
+              const scale =
+                fitMode === "cover"
+                  ? Math.max(width / vw, height / vh)
+                  : Math.min(width / vw, height / vh);
+              const dw = vw * scale;
+              const dh = vh * scale;
+              ctx.drawImage(hiddenVideo, (width - dw) / 2, (height - dh) / 2, dw, dh);
+
+              const segElapsed = Math.max(0, (hiddenVideo.currentTime || seg.start) - seg.start);
+              const currentTotal = elapsedBeforeClip + Math.min(segDur, segElapsed);
+              const pct = (currentTotal / Math.max(0.1, totalDuration)) * 100;
+              progressPercent.textContent = `${Math.min(99, Math.round(pct))}%`;
+              progressFill.style.width = `${Math.min(99, pct)}%`;
+
+              if (hiddenVideo.currentTime >= seg.end - 0.04) {
+                finishSegment();
+                return;
+              }
+
+              if (!hiddenVideo.paused && !hiddenVideo.ended) {
+                rafId = requestAnimationFrame(drawFrame);
+              }
+            };
+
+            hiddenVideo.onended = finishSegment;
+            hiddenVideo.onerror = () => {
+              cancelAnimationFrame(rafId);
+              reject(new Error(`Playback failed on ${clip.name}`));
+            };
+
+            const beginAtSegment = () => {
+              hiddenVideo.onseeked = () => {
+                hiddenVideo.onseeked = null;
+                hiddenVideo.play().then(() => {
+                  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+                  drawFrame();
+                }).catch(reject);
+              };
+              hiddenVideo.currentTime = seg.start;
+            };
+
+            if (hiddenVideo.src !== clip.url) {
+              hiddenVideo.onloadedmetadata = () => {
+                hiddenVideo.onloadedmetadata = null;
+                beginAtSegment();
+              };
+              hiddenVideo.src = clip.url;
+            } else {
+              beginAtSegment();
             }
-          };
+          });
 
-          hiddenVideo.onended = () => {
-            cancelAnimationFrame(rafId);
-            resolve();
-          };
-          hiddenVideo.onerror = () => {
-            cancelAnimationFrame(rafId);
-            reject(new Error(`Playback failed on ${clip.name}`));
-          };
-
-          hiddenVideo.src = clip.url;
-          hiddenVideo.play().then(() => {
-            if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-            drawFrame();
-          }).catch(reject);
-        });
-
-        elapsedBeforeClip += clip.duration || 0;
+          elapsedBeforeClip += segDur;
+        }
       }
     }
 
@@ -780,6 +948,215 @@
   clearAllBtn.addEventListener("click", clearAllClips);
   loopCountSelect.addEventListener("change", renderAll);
   combineBtn.addEventListener("click", startCombine);
+
+  // ── Video Cut & Trim Editor ───────────────────────────────────────────────
+  function getDraftRange() {
+    const clip = clips[trimClipIndex];
+    const dur = clip ? Math.max(0.1, clip.duration) : 1;
+    let a = Math.max(0, Math.min(dur, parseFloat(trimStartInput.value) || 0));
+    let b = Math.max(0, Math.min(dur, parseFloat(trimEndInput.value) || dur));
+    if (b < a) [a, b] = [b, a];
+    return { a, b, dur };
+  }
+
+  function renderTrimTimeline() {
+    const clip = clips[trimClipIndex];
+    if (!clip) return;
+    const dur = Math.max(0.1, clip.duration);
+    const { a, b } = getDraftRange();
+    const cur = trimVideo.currentTime || 0;
+
+    trimSeekSlider.max = String(dur);
+    trimSeekSlider.value = String(cur);
+    trimTimeReadout.textContent = `${formatPreciseTime(cur)} / ${formatPreciseTime(dur)}`;
+    trimKeptDurationText.textContent = `Kept: ${formatPreciseTime(getSegmentsDuration(draftSegments))}`;
+
+    // Render kept segments + selection A->B + playhead
+    let html = "";
+    for (const seg of draftSegments) {
+      const left = (seg.start / dur) * 100;
+      const widthPct = ((seg.end - seg.start) / dur) * 100;
+      html += `<div class="timeline-kept-seg" style="left:${left}%;width:${widthPct}%"></div>`;
+    }
+    const selLeft = (a / dur) * 100;
+    const selWidth = Math.max(0.5, ((b - a) / dur) * 100);
+    html += `<div class="timeline-selection-box" style="left:${selLeft}%;width:${selWidth}%"></div>`;
+    html += `<div class="timeline-playhead" style="left:${(cur / dur) * 100}%"></div>`;
+    trimTimelineBar.innerHTML = html;
+
+    const partsText = draftSegments
+      .map((s) => `${formatPreciseTime(s.start)}–${formatPreciseTime(s.end)}`)
+      .join("  +  ");
+    trimSegmentsSummary.textContent = `Kept parts (${draftSegments.length}): ${partsText}`;
+  }
+
+  function openTrimModal(index) {
+    if (index < 0 || index >= clips.length || isCombining) return;
+    previewPlayer.pause();
+    isSequencePlaying = false;
+
+    trimClipIndex = index;
+    const clip = clips[index];
+    draftSegments = getClipSegments(clip).map((s) => ({ ...s }));
+    isPreviewingCutResult = false;
+    previewCutSegIdx = 0;
+
+    trimClipTitle.textContent = `${clip.name} (Original: ${formatPreciseTime(clip.duration)})`;
+    trimStartInput.max = clip.duration.toFixed(1);
+    trimEndInput.max = clip.duration.toFixed(1);
+    trimStartInput.value = draftSegments[0].start.toFixed(1);
+    trimEndInput.value = draftSegments[draftSegments.length - 1].end.toFixed(1);
+
+    trimVideo.src = clip.url;
+    trimVideo.currentTime = 0;
+    trimPlayBtn.textContent = "▶ Play";
+    trimModal.hidden = false;
+    renderTrimTimeline();
+  }
+
+  function closeTrimModal() {
+    trimVideo.pause();
+    trimVideo.removeAttribute("src");
+    trimVideo.load();
+    isPreviewingCutResult = false;
+    trimModal.hidden = true;
+    trimClipIndex = -1;
+  }
+
+  function seekTrimVideo(newTime) {
+    const clip = clips[trimClipIndex];
+    if (!clip) return;
+    isPreviewingCutResult = false;
+    trimVideo.currentTime = Math.max(0, Math.min(clip.duration, newTime));
+    renderTrimTimeline();
+  }
+
+  trimPlayBtn.addEventListener("click", () => {
+    isPreviewingCutResult = false;
+    if (trimVideo.paused) {
+      trimVideo.play().catch(() => {});
+    } else {
+      trimVideo.pause();
+    }
+  });
+
+  trimVideo.addEventListener("play", () => {
+    trimPlayBtn.textContent = "⏸ Pause";
+  });
+  trimVideo.addEventListener("pause", () => {
+    trimPlayBtn.textContent = "▶ Play";
+  });
+
+  trimVideo.addEventListener("timeupdate", () => {
+    if (isPreviewingCutResult && draftSegments[previewCutSegIdx]) {
+      const seg = draftSegments[previewCutSegIdx];
+      if (trimVideo.currentTime >= seg.end - 0.05) {
+        if (previewCutSegIdx + 1 < draftSegments.length) {
+          previewCutSegIdx++;
+          trimVideo.currentTime = draftSegments[previewCutSegIdx].start;
+        } else {
+          isPreviewingCutResult = false;
+          trimVideo.pause();
+        }
+      }
+    }
+    renderTrimTimeline();
+  });
+
+  trimSeekSlider.addEventListener("input", () => {
+    seekTrimVideo(parseFloat(trimSeekSlider.value) || 0);
+  });
+
+  trimTimelineBar.addEventListener("click", (e) => {
+    const clip = clips[trimClipIndex];
+    if (!clip) return;
+    const rect = trimTimelineBar.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekTrimVideo(ratio * clip.duration);
+  });
+
+  trimBack1Btn.addEventListener("click", () => seekTrimVideo((trimVideo.currentTime || 0) - 1));
+  trimBack01Btn.addEventListener("click", () => seekTrimVideo((trimVideo.currentTime || 0) - 0.1));
+  trimFwd01Btn.addEventListener("click", () => seekTrimVideo((trimVideo.currentTime || 0) + 0.1));
+  trimFwd1Btn.addEventListener("click", () => seekTrimVideo((trimVideo.currentTime || 0) + 1));
+
+  setStartHereBtn.addEventListener("click", () => {
+    trimStartInput.value = (trimVideo.currentTime || 0).toFixed(1);
+    renderTrimTimeline();
+  });
+  setEndHereBtn.addEventListener("click", () => {
+    trimEndInput.value = (trimVideo.currentTime || 0).toFixed(1);
+    renderTrimTimeline();
+  });
+
+  trimStartInput.addEventListener("input", renderTrimTimeline);
+  trimEndInput.addEventListener("input", renderTrimTimeline);
+
+  applyKeepRangeBtn.addEventListener("click", () => {
+    const { a, b } = getDraftRange();
+    if (b - a < 0.2) {
+      alert("Please select at least 0.2 seconds between Point A and Point B.");
+      return;
+    }
+    draftSegments = [{ start: a, end: b }];
+    renderTrimTimeline();
+  });
+
+  applyCutMiddleBtn.addEventListener("click", () => {
+    const { a, b } = getDraftRange();
+    if (b - a < 0.2) {
+      alert("Please select at least 0.2 seconds between Point A and Point B to cut out.");
+      return;
+    }
+    const nextSegs = [];
+    for (const seg of draftSegments) {
+      if (b <= seg.start || a >= seg.end) {
+        nextSegs.push(seg);
+      } else {
+        if (a - seg.start >= 0.15) nextSegs.push({ start: seg.start, end: a });
+        if (seg.end - b >= 0.15) nextSegs.push({ start: b, end: seg.end });
+      }
+    }
+    if (nextSegs.length === 0) {
+      alert("You cannot cut out the entire video — at least 0.2s must remain.");
+      return;
+    }
+    draftSegments = nextSegs;
+    renderTrimTimeline();
+  });
+
+  previewCutResultBtn.addEventListener("click", () => {
+    if (draftSegments.length === 0) return;
+    isPreviewingCutResult = true;
+    previewCutSegIdx = 0;
+    trimVideo.currentTime = draftSegments[0].start;
+    trimVideo.play().catch(() => {});
+  });
+
+  trimResetBtn.addEventListener("click", () => {
+    const clip = clips[trimClipIndex];
+    if (!clip) return;
+    draftSegments = [{ start: 0, end: clip.duration }];
+    trimStartInput.value = "0.0";
+    trimEndInput.value = clip.duration.toFixed(1);
+    renderTrimTimeline();
+  });
+
+  trimCloseBtn.addEventListener("click", closeTrimModal);
+  trimCancelBtn.addEventListener("click", closeTrimModal);
+
+  trimSaveBtn.addEventListener("click", async () => {
+    const clip = clips[trimClipIndex];
+    if (!clip) return;
+    clip.segments = normalizeSegments(draftSegments, clip.duration);
+    await saveAllClipsToDB();
+    const savedIndex = trimClipIndex;
+    closeTrimModal();
+    renderAll();
+    if (currentPlayingIndex === savedIndex) {
+      loadClipIntoPlayer(savedIndex, false, 0);
+    }
+  });
 
   // Initialize from IndexedDB
   loadClipsFromDB();
