@@ -597,7 +597,10 @@
     if (ffmpegInstance) return ffmpegInstance;
     setProgress(5, "Loading FFmpeg MP4 engine...", "First-time load downloads ~25 MB from CDN");
 
-    const { FFmpeg } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js");
+    const [{ FFmpeg }, { toBlobURL }] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"),
+      import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"),
+    ]);
     const ffmpeg = new FFmpeg();
 
     ffmpeg.on("progress", ({ progress }) => {
@@ -606,9 +609,10 @@
       }
     });
 
+    const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
     await ffmpeg.load({
-      coreURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
-      wasmURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
     });
 
     ffmpegInstance = ffmpeg;
@@ -650,23 +654,22 @@
         const outName = `norm_${i}_${s}.mp4`;
 
         // Try preserving audio; if clip has no audio stream, generate silent audio
-        try {
-          await ffmpeg.exec([
-            "-ss", seg.start.toFixed(3),
-            "-t", segDur.toFixed(3),
-            "-i", inputNames[i],
-            "-vf", scaleFilter,
-            "-c:v", "libx264",
-            "-preset", "ultrafast",
-            "-crf", "23",
-            "-c:a", "aac",
-            "-ar", "44100",
-            "-ac", "2",
-            "-shortest",
-            outName,
-          ]);
-        } catch {
-          await ffmpeg.exec([
+        let code = await ffmpeg.exec([
+          "-ss", seg.start.toFixed(3),
+          "-t", segDur.toFixed(3),
+          "-i", inputNames[i],
+          "-vf", scaleFilter,
+          "-c:v", "libx264",
+          "-preset", "ultrafast",
+          "-crf", "23",
+          "-c:a", "aac",
+          "-ar", "44100",
+          "-ac", "2",
+          "-shortest",
+          outName,
+        ]);
+        if (code !== 0) {
+          code = await ffmpeg.exec([
             "-ss", seg.start.toFixed(3),
             "-t", segDur.toFixed(3),
             "-i", inputNames[i],
@@ -679,6 +682,9 @@
             "-shortest",
             outName,
           ]);
+        }
+        if (code !== 0) {
+          throw new Error(`FFmpeg failed on clip #${i + 1} (exit ${code})`);
         }
         normalizedNames.push(outName);
         processedSegs++;
@@ -696,7 +702,7 @@
     await ffmpeg.writeFile("concat.txt", new TextEncoder().encode(concatLines.join("\n")));
 
     setProgress(80, "Merging all clips into 1 video...", `Loop ×${loopCount}`);
-    await ffmpeg.exec([
+    const mergeCode = await ffmpeg.exec([
       "-f", "concat",
       "-safe", "0",
       "-i", "concat.txt",
@@ -704,6 +710,9 @@
       "-movflags", "+faststart",
       "output.mp4",
     ]);
+    if (mergeCode !== 0) {
+      throw new Error(`FFmpeg concat failed (exit ${mergeCode})`);
+    }
 
     const data = await ffmpeg.readFile("output.mp4");
     // Cleanup virtual FS
@@ -732,7 +741,10 @@
 
     const hiddenVideo = document.createElement("video");
     hiddenVideo.playsInline = true;
+    hiddenVideo.preload = "auto";
     hiddenVideo.crossOrigin = "anonymous";
+    hiddenVideo.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;";
+    document.body.appendChild(hiddenVideo);
 
     const canvasStream = canvas.captureStream(30);
     let combinedStream = canvasStream;
@@ -752,11 +764,11 @@
     }
 
     const mimeCandidates = [
-      "video/mp4;codecs=avc1,mp4a.40.2",
-      "video/mp4",
       "video/webm;codecs=vp9,opus",
       "video/webm;codecs=vp8,opus",
       "video/webm",
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
     ];
     const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
     const ext = mimeType.includes("mp4") ? "mp4" : "webm";
@@ -777,98 +789,142 @@
     recorder.start(250);
     let elapsedBeforeClip = 0;
 
-    for (let l = 0; l < loopCount; l++) {
-      for (let i = 0; i < clips.length; i++) {
-        const clip = clips[i];
-        const segs = getClipSegments(clip);
+    try {
+      for (let l = 0; l < loopCount; l++) {
+        for (let i = 0; i < clips.length; i++) {
+          const clip = clips[i];
+          const segs = getClipSegments(clip);
 
-        for (let s = 0; s < segs.length; s++) {
-          const seg = segs[s];
-          const segDur = Math.max(0.1, seg.end - seg.start);
-          setProgress(
-            (elapsedBeforeClip / Math.max(0.1, totalDuration)) * 100,
-            `Recording Loop ${l + 1}/${loopCount} — Clip #${i + 1}/${clips.length}` +
-              (segs.length > 1 ? ` (Part ${s + 1}/${segs.length})` : ""),
-            "Browser native mode records in real-time; keep this tab open."
-          );
+          for (let s = 0; s < segs.length; s++) {
+            const seg = segs[s];
+            const segDur = Math.max(0.1, seg.end - seg.start);
+            setProgress(
+              (elapsedBeforeClip / Math.max(0.1, totalDuration)) * 100,
+              `Recording Loop ${l + 1}/${loopCount} — Clip #${i + 1}/${clips.length}` +
+                (segs.length > 1 ? ` (Part ${s + 1}/${segs.length})` : ""),
+              "Browser native mode records in real-time; keep this tab open."
+            );
 
-          await new Promise((resolve, reject) => {
-            let rafId = 0;
-            let finished = false;
+            await new Promise((resolve, reject) => {
+              let rafId = 0;
+              let intervalId = 0;
+              let safetyTimeoutId = 0;
+              let finished = false;
 
-            const finishSegment = () => {
-              if (finished) return;
-              finished = true;
-              cancelAnimationFrame(rafId);
-              hiddenVideo.pause();
-              resolve();
-            };
+              const finishSegment = () => {
+                if (finished) return;
+                finished = true;
+                cancelAnimationFrame(rafId);
+                clearInterval(intervalId);
+                clearTimeout(safetyTimeoutId);
+                hiddenVideo.onended = null;
+                hiddenVideo.onerror = null;
+                hiddenVideo.pause();
+                resolve();
+              };
 
-            const drawFrame = () => {
-              if (finished) return;
-              ctx.fillStyle = "#000000";
-              ctx.fillRect(0, 0, width, height);
+              const drawFrame = () => {
+                if (finished) return;
+                ctx.fillStyle = "#000000";
+                ctx.fillRect(0, 0, width, height);
 
-              const vw = hiddenVideo.videoWidth || width;
-              const vh = hiddenVideo.videoHeight || height;
-              const scale =
-                fitMode === "cover"
-                  ? Math.max(width / vw, height / vh)
-                  : Math.min(width / vw, height / vh);
-              const dw = vw * scale;
-              const dh = vh * scale;
-              ctx.drawImage(hiddenVideo, (width - dw) / 2, (height - dh) / 2, dw, dh);
+                const vw = hiddenVideo.videoWidth || width;
+                const vh = hiddenVideo.videoHeight || height;
+                const scale =
+                  fitMode === "cover"
+                    ? Math.max(width / vw, height / vh)
+                    : Math.min(width / vw, height / vh);
+                const dw = vw * scale;
+                const dh = vh * scale;
+                ctx.drawImage(hiddenVideo, (width - dw) / 2, (height - dh) / 2, dw, dh);
 
-              const segElapsed = Math.max(0, (hiddenVideo.currentTime || seg.start) - seg.start);
-              const currentTotal = elapsedBeforeClip + Math.min(segDur, segElapsed);
-              const pct = (currentTotal / Math.max(0.1, totalDuration)) * 100;
-              progressPercent.textContent = `${Math.min(99, Math.round(pct))}%`;
-              progressFill.style.width = `${Math.min(99, pct)}%`;
+                const segElapsed = Math.max(0, (hiddenVideo.currentTime || seg.start) - seg.start);
+                const currentTotal = elapsedBeforeClip + Math.min(segDur, segElapsed);
+                const pct = (currentTotal / Math.max(0.1, totalDuration)) * 100;
+                progressPercent.textContent = `${Math.min(99, Math.round(pct))}%`;
+                progressFill.style.width = `${Math.min(99, pct)}%`;
 
-              if (hiddenVideo.currentTime >= seg.end - 0.04) {
-                finishSegment();
-                return;
-              }
+                if (hiddenVideo.currentTime >= seg.end - 0.04) {
+                  finishSegment();
+                  return;
+                }
+              };
 
-              if (!hiddenVideo.paused && !hiddenVideo.ended) {
-                rafId = requestAnimationFrame(drawFrame);
-              }
-            };
+              const tickRaf = () => {
+                if (finished) return;
+                drawFrame();
+                if (!hiddenVideo.paused && !hiddenVideo.ended) {
+                  rafId = requestAnimationFrame(tickRaf);
+                }
+              };
 
-            hiddenVideo.onended = finishSegment;
-            hiddenVideo.onerror = () => {
-              cancelAnimationFrame(rafId);
-              reject(new Error(`Playback failed on ${clip.name}`));
-            };
+              hiddenVideo.onended = finishSegment;
+              hiddenVideo.onerror = () => {
+                if (finished) return;
+                finished = true;
+                cancelAnimationFrame(rafId);
+                clearInterval(intervalId);
+                clearTimeout(safetyTimeoutId);
+                reject(new Error(`Playback failed on ${clip.name}`));
+              };
 
-            const beginAtSegment = () => {
-              hiddenVideo.onseeked = () => {
-                hiddenVideo.onseeked = null;
+              const startPlaying = () => {
+                if (finished) return;
+                safetyTimeoutId = setTimeout(finishSegment, (segDur + 3) * 1000);
+                intervalId = setInterval(drawFrame, 33);
                 hiddenVideo.play().then(() => {
                   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-                  drawFrame();
-                }).catch(reject);
+                  tickRaf();
+                }).catch((err) => {
+                  if (finished) return;
+                  finished = true;
+                  clearInterval(intervalId);
+                  clearTimeout(safetyTimeoutId);
+                  reject(err);
+                });
               };
-              hiddenVideo.currentTime = seg.start;
-            };
 
-            if (hiddenVideo.src !== clip.url) {
-              hiddenVideo.onloadedmetadata = () => {
-                hiddenVideo.onloadedmetadata = null;
+              const beginAtSegment = () => {
+                if (Math.abs((hiddenVideo.currentTime || 0) - seg.start) < 0.08) {
+                  startPlaying();
+                } else {
+                  let seekDone = false;
+                  const onSeekReady = () => {
+                    if (seekDone) return;
+                    seekDone = true;
+                    hiddenVideo.onseeked = null;
+                    startPlaying();
+                  };
+                  hiddenVideo.onseeked = onSeekReady;
+                  hiddenVideo.currentTime = seg.start;
+                  setTimeout(onSeekReady, 1200);
+                }
+              };
+
+              if (hiddenVideo.src !== clip.url) {
+                hiddenVideo.onloadeddata = () => {
+                  hiddenVideo.onloadeddata = null;
+                  beginAtSegment();
+                };
+                hiddenVideo.src = clip.url;
+              } else {
                 beginAtSegment();
-              };
-              hiddenVideo.src = clip.url;
-            } else {
-              beginAtSegment();
-            }
-          });
+              }
+            });
 
-          elapsedBeforeClip += segDur;
+            elapsedBeforeClip += segDur;
+          }
         }
       }
+    } finally {
+      if (recorder.state !== "inactive") {
+        recorder.stop();
+      }
+      hiddenVideo.removeAttribute("src");
+      hiddenVideo.load();
+      hiddenVideo.remove();
     }
 
-    recorder.stop();
     const blob = await stopPromise;
     if (audioCtx) {
       try { await audioCtx.close(); } catch {}
